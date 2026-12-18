@@ -10,6 +10,7 @@ import Icon from '../components/Icon.astro';
 import SectionHead from '../components/SectionHead.astro';
 import HeroNetwork from '../components/visuals/HeroNetwork.astro';
 import SeasonalLights from '../components/SeasonalLights.astro';
+import LogoStrip from '../components/LogoStrip.astro';
 import Assessment from '../components/Assessment.astro';
 import ResultHighlight from '../components/proof/ResultHighlight.astro';
 import ReviewsVisual from '../components/visuals/ReviewsVisual.astro';
@@ -96,6 +97,9 @@ const jsonLd = [
       </ul>
     </div>
   </section>
+
+  <!-- 1b ── CLIENT LOGOS ──────────────────────────────────────────── -->
+  <LogoStrip label={h.clients.label} fallbackAlt={h.clients.fallbackAlt} />
 
   <!-- 2 ── THE HIDDEN COST ───────────────────────────────────────────── -->
   <section class="section section--tight gtee-band" aria-label={pages.guarantee.eyebrow}>

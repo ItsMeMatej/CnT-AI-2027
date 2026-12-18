@@ -1,0 +1,222 @@
+---
+/**
+ * A small, slow, seamlessly looping strip of client logos (homepage, under the hero).
+ *
+ * - The row is rendered three times; the script keeps the view inside the middle copy,
+ *   scrolling right → left and wrapping by exactly one set's width, so there is
+ *   never a jump, a gap or an edge to swipe into.
+ * - It is a real horizontal scroller, so touch users can swipe it in either
+ *   direction; auto-scrolling pauses while they do and resumes afterwards.
+ * - Pauses on hover/focus, when off-screen or the tab is hidden, and never
+ *   moves for visitors who prefer reduced motion (they can still scroll it).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { clientLogos } from '../content/clients';
+
+interface Props {
+  label: string;
+  fallbackAlt: string;
+}
+const { label, fallbackAlt } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/clients/*.{png,webp,jpg,jpeg}', { eager: true });
+const logos = clientLogos
+  .filter((l) => l.show)
+  .map((l) => ({ ...l, img: files[`/src/assets/clients/${l.file}`]?.default }))
+  .filter((l) => l.img);
+
+/** Height (CSS px) a logo gets inside its 150×44 box, so wide and square marks look balanced. */
+const H = 44;
+const W = 150;
+const size = (img: ImageMetadata) => {
+  const r = img.width / img.height;
+  const h = Math.min(H, W / r);
+  return { w: Math.round(h * r), h: Math.round(h) };
+};
+---
+{logos.length > 0 && (
+  <section class="logos" aria-label={label}>
+    <div class="container">
+      <p class="logos__label">{label}</p>
+    </div>
+    <div class="logos__viewport" data-logo-strip tabindex="0">
+      <ul role="list" class="logos__track">
+        {[0, 1, 2].map((copy) =>
+          logos.map((l) => {
+            const s = size(l.img!);
+            return (
+              <li class="logos__item" aria-hidden={copy > 0 ? 'true' : undefined}>
+                <Image
+                  src={l.img!}
+                  alt={copy > 0 ? '' : (l.name ?? fallbackAlt)}
+                  width={s.w}
+                  height={s.h}
+                  widths={[s.w, s.w * 2]}
+                  sizes={`${s.w}px`}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                  class="logos__img"
+                />
+              </li>
+            );
+          })
+        )}
+      </ul>
+    </div>
+  </section>
+)}
+
+<script>
+  const SPEED = 28; // px per second: slow and calm
+
+  document.querySelectorAll<HTMLElement>('[data-logo-strip]').forEach((vp) => {
+    const track = vp.querySelector<HTMLElement>('.logos__track');
+    if (!track) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let pos = 0;          // our own float position (scrollLeft may be rounded)
+    let half = 0;         // width of one set of logos (0 until measured)
+    let hovered = false;
+    let touching = false;
+    let visible = false;
+    let resumeAt = 0;
+    let last = 0;
+
+    const measure = () => {
+      const items = track.children;
+      const n = items.length / 3;
+      if (!n) return;
+      const first = items[0] as HTMLElement;
+      const second = items[n] as HTMLElement;
+      const was = half;
+      half = second.offsetLeft - first.offsetLeft;
+      if (!was && half > 0) { pos = half; vp.scrollLeft = pos; }
+    };
+    const wrap = () => {
+      if (half <= 0) return;
+      // stay within the middle copy: [half, 2·half)
+      if (pos >= 2 * half) pos -= half;
+      if (pos < half) pos += half;
+    };
+
+    const frame = (t: number) => {
+      const dt = last ? Math.min(t - last, 64) : 0;
+      last = t;
+      const paused = hovered || touching || !visible || document.hidden || reduce.matches || t < resumeAt;
+      if (!paused && half > 0) {
+        pos += (SPEED * dt) / 1000;
+        wrap();
+        vp.scrollLeft = pos;
+      }
+      requestAnimationFrame(frame);
+    };
+
+    // A swipe or wheel moves the strip by hand: follow it and keep it seamless.
+    const userScroll = () => {
+      pos = vp.scrollLeft;
+      const before = pos;
+      wrap();
+      if (pos !== before) vp.scrollLeft = pos;
+    };
+    const pauseBriefly = () => { resumeAt = performance.now() + 2500; };
+
+    vp.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hovered = true; });
+    vp.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hovered = false; });
+    vp.addEventListener('focusin', () => { hovered = true; });
+    vp.addEventListener('focusout', () => { hovered = false; });
+    vp.addEventListener('touchstart', () => { touching = true; }, { passive: true });
+    vp.addEventListener('touchend', () => { touching = false; pauseBriefly(); }, { passive: true });
+    vp.addEventListener('touchcancel', () => { touching = false; pauseBriefly(); }, { passive: true });
+    vp.addEventListener('wheel', pauseBriefly, { passive: true });
+    vp.addEventListener('scroll', () => { if (touching || hovered || performance.now() < resumeAt) userScroll(); }, { passive: true });
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(vp);
+    new ResizeObserver(() => { measure(); wrap(); }).observe(track);
+    track.querySelectorAll('img').forEach((img) => img.addEventListener('load', measure, { once: true }));
+
+    measure();
+    requestAnimationFrame(frame);
+  });
+</script>
+
+<style>
+  .logos {
+    padding: clamp(1.75rem, 3.5vw, 2.5rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+    background: linear-gradient(180deg, #fff, var(--pale, #f3f8fc));
+    border-bottom: 1px solid var(--line);
+  }
+  .logos__label {
+    margin: 0 0 1.1rem;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .logos__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    /* soft fade at both edges */
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+  .logos__viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .logos__viewport:focus-visible {
+    outline: 2px solid var(--blue-500);
+    outline-offset: 4px;
+  }
+  .logos__track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    margin: 0;
+    padding: 0.35rem 0;
+    list-style: none;
+  }
+  .logos__item {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 44px;
+    margin-right: clamp(2.25rem, 4.5vw, 3.75rem);
+  }
+  .logos__img {
+    display: block;
+    max-width: 150px;
+    max-height: 44px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: 0.55;
+    mix-blend-mode: multiply; /* lets white logo backgrounds disappear into the strip */
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: filter 0.4s ease, opacity 0.4s ease;
+  }
+  .logos__item:hover .logos__img {
+    filter: none;
+    opacity: 1;
+  }
+  @media (max-width: 639px) {
+    .logos__item {
+      width: 112px;
+      height: 36px;
+      margin-right: 2rem;
+    }
+    .logos__img {
+      max-width: 112px;
+      max-height: 36px;
+    }
+  }
+</style>

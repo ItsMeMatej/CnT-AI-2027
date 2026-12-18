@@ -7,6 +7,11 @@ export default {
   },
 
   // 1 ── Hero
+  /** Logo strip under the hero (logos: src/content/clients.ts). */
+  clients: {
+    label: 'Businesses and brands we’ve worked with',
+    fallbackAlt: 'Client logo',
+  },
   hero: {
     eyebrow: 'Business systems & automation · Skopje',
     titleA: 'Your competitors aren’t better than you.',
