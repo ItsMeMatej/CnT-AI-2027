@@ -21,7 +21,7 @@ export const site = {
     /** The ONLY public business phone number. Used everywhere on the site. */
     phoneDisplay: '+389 70 699 636',
     phoneHref: 'tel:+38970699636',
-    email: 'ttgflows@gmail.com',
+    email: 'info@cnt-ai.org',
     city: 'Skopje',
     country: 'North Macedonia',
     countryCode: 'MK',
