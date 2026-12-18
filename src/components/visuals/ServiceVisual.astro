@@ -1,0 +1,27 @@
+---
+/** Picks the signature illustration for a service page. */
+import type { VisualKey } from '../../content/en/services';
+import ReviewsVisual from './ReviewsVisual.astro';
+import WorkflowVisual from './WorkflowVisual.astro';
+import ReactivationVisual from './ReactivationVisual.astro';
+import WebsiteVisual from './WebsiteVisual.astro';
+import LeadJourneyVisual from './LeadJourneyVisual.astro';
+import VideoVisual from './VideoVisual.astro';
+import AppsVisual from './AppsVisual.astro';
+import type { Locale } from '../../i18n';
+interface Props {
+  name: VisualKey;
+  locale?: Locale;
+}
+const map = {
+  reviews: ReviewsVisual,
+  workflow: WorkflowVisual,
+  reactivation: ReactivationVisual,
+  website: WebsiteVisual,
+  leadjourney: LeadJourneyVisual,
+  video: VideoVisual,
+  apps: AppsVisual,
+};
+const Visual = map[Astro.props.name];
+---
+<Visual locale={Astro.props.locale} />

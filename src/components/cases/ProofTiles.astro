@@ -1,0 +1,149 @@
+---
+/** Headline results from real client work, each linking to its case study. Figures exactly as supplied. */
+import Icon from '../Icon.astro';
+import { caseHref } from '../../lib/case-copy';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+  label: string;
+}
+const { locale, label } = Astro.props;
+const { caseStudies } = getContent(locale);
+const tiles = caseStudies.tiles.map((t) => ({
+  ...t,
+  href: caseHref(t.ref, locale),
+}));
+---
+<ul role="list" class="tiles" aria-label={label} data-stagger>
+  {tiles.map((t, i) => (
+    <li class:list={{ 'tiles__lead': i === 0 }}>
+      <a href={t.href} class:list={['tile', { 'tile--text': !/\d/.test(t.value) }]}>
+        <span class="tile__value">{t.value}</span>
+        <span class="tile__label">{t.label}</span>
+        <span class="tile__who">{t.who}<Icon name="arrow" size={15} /></span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tiles {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .tiles {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .tiles li {
+    display: flex;
+  }
+  /* Five tiles: the lead result spans two columns so the grid stays even */
+  @media (min-width: 640px) {
+    .tiles__lead {
+      grid-column: span 2;
+    }
+    .tiles__lead .tile__value {
+      font-size: clamp(2.2rem, 4vw, 3rem);
+    }
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    width: 100%;
+    padding: 1.5rem 1.5rem 1.35rem;
+    border-radius: var(--radius-lg);
+    text-decoration: none;
+    color: var(--ink);
+    background: linear-gradient(180deg, #fff, #f7fbfe);
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow-sm);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s;
+  }
+  .tile:hover {
+    transform: translateY(-3px);
+    border-color: rgba(33, 159, 232, 0.35);
+    box-shadow: var(--inner-hi), var(--shadow);
+  }
+  .tile__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 3.2vw, 2.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.05em;
+  }
+  .tile--text .tile__value {
+    font-size: clamp(1.45rem, 2.3vw, 1.7rem);
+    letter-spacing: -0.025em;
+  }
+  .tile__label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+  .tile__who {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .tile__who :global(svg) {
+    color: var(--blue-600);
+    transition: transform 0.3s var(--ease);
+  }
+  .tile:hover .tile__who :global(svg) {
+    transform: translateX(3px);
+  }
+  /* Phones: a swipeable row keeps the section short before the testimonials */
+  @media (max-width: 639px) {
+    .tiles {
+      display: flex;
+      gap: 0.75rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      overscroll-behavior-x: contain;
+      padding: 0.25rem 0.25rem 0.9rem;
+      margin-inline: -0.25rem;
+      scrollbar-width: thin;
+    }
+    .tiles li {
+      flex: 0 0 78%;
+      scroll-snap-align: start;
+    }
+    .tile {
+      padding: 1.15rem 1.2rem 1.05rem;
+    }
+    .tile__value {
+      font-size: 1.7rem;
+    }
+    .tile--text .tile__value {
+      font-size: 1.3rem;
+    }
+    .tile__label {
+      font-size: 0.9rem;
+    }
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+interface Props {
+  locale?: Locale;
+}
+const t = getContent(Astro.props.locale ?? defaultLocale).visuals.workflow;
+const icons = ['mail', 'grid', 'layers', 'calendar'] as const;
+const nodes = t.nodes.map((label, i) => ({ icon: icons[i], label }));
+---
+<div class="wv">
+  <div class="wv__lane">
+    <div class="wv__label"><span class="wv__tag">{t.todayTag}</span>{t.todayLabel}</div>
+    <ol class="wv__nodes" role="list">
+      {nodes.map((n, i) => (
+        <li class="wv__node">
+          <span class="wv__icon"><Icon name={n.icon} size={20} /></span>{n.label}
+          {i < nodes.length - 1 && <span class="wv__hand"><Icon name="user" size={13} /> {t.copy}</span>}
+        </li>
+      ))}
+    </ol>
+    <p class="wv__foot"><Icon name="clock" size={16} /> {t.todayFoot}</p>
+  </div>
+  <div class="wv__lane wv__lane--after">
+    <div class="wv__label"><span class="wv__tag wv__tag--on">{t.autoTag}</span>{t.autoLabel}</div>
+    <ol class="wv__nodes" role="list">
+      {nodes.map((n) => (
+        <li class="wv__node"><span class="wv__icon"><Icon name={n.icon} size={20} /></span>{n.label}</li>
+      ))}
+      <span class="wv__pulse" aria-hidden="true"></span>
+    </ol>
+    <p class="wv__foot"><Icon name="bolt" size={16} /> {t.autoFoot}</p>
+  </div>
+</div>
+<style>
+  .wv { display: grid; gap: 1.25rem; }
+  .wv__lane { position: relative; padding: 1.5rem; border-radius: 22px; border: 1px solid var(--line); background: var(--white); }
+  .wv__lane--after { background: linear-gradient(160deg, var(--navy-800), var(--navy-900)); border-color: rgba(54, 200, 239, 0.25); color: var(--d-text); }
+  .wv__label { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; font-weight: 600; margin-bottom: 1.25rem; font-size: 0.97rem; }
+  .wv__tag { padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: var(--pale-2); color: var(--muted); }
+  .wv__tag--on { background: var(--grad-btn); color: var(--navy-950); }
+  .wv__nodes { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; margin: 0; }
+  .wv__node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0.5rem; border-radius: 16px; font-size: 0.86rem; font-weight: 600; text-align: center; background: var(--pale); border: 1px solid var(--line); }
+  .wv__lane--after .wv__node { z-index: 1; background: #13243f; border-color: var(--d-line); }
+  .wv__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; color: var(--blue-700); background: var(--white); border: 1px solid var(--line); }
+  .wv__lane--after .wv__icon { color: var(--cyan-400); background: #0e1d35; border-color: rgba(54, 200, 239, 0.25); }
+  .wv__hand { position: absolute; right: -0.625rem; top: 50%; z-index: 2; transform: translate(50%, -50%); display: inline-flex; align-items: center; gap: 0.2rem; padding: 0.2rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 700; color: #8a4b12; background: #fff3e2; border: 1px dashed #e6b77d; white-space: nowrap; }
+  .wv__lane--after .wv__nodes::before { content: ''; position: absolute; left: 12%; right: 12%; top: 50%; height: 2px; background: linear-gradient(90deg, var(--blue-500), var(--cyan-400), var(--teal-400)); }
+  .wv__pulse { position: absolute; z-index: 2; top: 50%; left: 12%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--cyan-300); box-shadow: 0 0 14px 4px rgba(54, 200, 239, 0.6); animation: travel 3.2s var(--ease) infinite; }
+  @keyframes travel { 0% { left: 12%; opacity: 0; } 10%, 90% { opacity: 1; } 100% { left: 87%; opacity: 0; } }
+  .wv__foot { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; font-size: 0.88rem; color: var(--muted); }
+  .wv__foot :global(svg) { flex: none; }
+  .wv__lane--after .wv__foot { color: var(--d-muted); }
+  .wv__lane--after .wv__foot :global(svg) { color: var(--teal-400); }
+  @media (max-width: 640px) {
+    .wv__nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+    .wv__hand, .wv__pulse, .wv__lane--after .wv__nodes::before { display: none; }
+  }
+</style>

@@ -1,0 +1,523 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import ServiceVisual from '../components/visuals/ServiceVisual.astro';
+import Calculator from '../components/Calculator.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import FaqList from '../components/FaqList.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import ResultHighlight from '../components/proof/ResultHighlight.astro';
+import NewYearPromo from '../components/campaign/NewYearPromo.astro';
+import Promises from '../components/Promises.astro';
+import Guarantee from '../components/Guarantee.astro';
+import ServiceCases from '../components/cases/ServiceCases.astro';
+import SearchCompare from '../components/visuals/SearchCompare.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes, contactWithInterest, type ServiceSlug } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  slug: ServiceSlug;
+}
+const { locale, slug } = Astro.props;
+const { services, ui, pages } = getContent(locale);
+const s = services.find((x) => x.slug === slug)!;
+/** The review service opens with the search-results comparison beside the headline. */
+const hasCompare = s.slug === 'review-automation';
+const L = (p: string) => localizePath(p, locale);
+const related = s.related.map((r) => services.find((x) => x.slug === r)!).filter(Boolean);
+const contactHref = L(contactWithInterest(s.slug));
+const path = routes.service(s.slug);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: s.name,
+    description: s.meta.description,
+    provider: { '@id': `${site.url}/#organization` },
+    areaServed: site.contact.country,
+    url: `${site.url}${L(path)}`,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: ui.nav.home, item: `${site.url}${L('/')}` },
+      { '@type': 'ListItem', position: 2, name: ui.nav.services, item: `${site.url}${L(routes.services)}` },
+      { '@type': 'ListItem', position: 3, name: s.navName, item: `${site.url}${L(path)}` },
+    ],
+  },
+];
+---
+<BaseLayout title={s.meta.title} description={s.meta.description} locale={locale} path={path} jsonLd={jsonLd}>
+  <PageHero balanced={hasCompare}
+    eyebrow={s.hero.eyebrow}
+    title={s.hero.title}
+    lead={s.hero.lead}
+    wide
+    breadcrumbLabel={ui.nav.breadcrumb}
+    crumbs={[
+      { href: L('/'), label: ui.nav.home },
+      { href: L(routes.services), label: ui.nav.services },
+    ]}
+  >
+    <a href={contactHref} class="btn btn--primary btn--lg">{s.cta.button}<Icon name="arrow" /></a>
+    <a href="#how" class="btn btn--ghost btn--lg">{ui.common.howItWorks}</a>
+    {hasCompare ? (
+      <div slot="aside" class="hero-compare">
+        <SearchCompare locale={locale} />
+      </div>
+    ) : (
+      <div slot="aside" class="signs">
+        <p class="signs__title">{ui.common.signsHeading}</p>
+        <ul role="list">
+          {s.problem.signs.map((sign) => <li><span aria-hidden="true"></span>{sign}</li>)}
+        </ul>
+      </div>
+    )}
+  </PageHero>
+
+  <!-- Problem -->
+  <section class="section section--pale" aria-labelledby="problem-title">
+    <div class="container problem">
+      <div data-reveal>
+        <h2 class="h2" id="problem-title">{s.problem.title}</h2>
+        <p class="problem__story">{s.problem.story}</p>
+        {hasCompare && (
+          <div class="signs signs--light">
+            <p class="signs__title">{ui.common.signsHeading}</p>
+            <ul role="list">
+              {s.problem.signs.map((sign) => <li><span aria-hidden="true"></span>{sign}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+      <aside class="problem__cost" data-reveal style="--d:1">
+        <span class="problem__cost-label"><Icon name="clock" size={18} />{ui.common.costLabel}</span>
+        <p>{s.problem.cost}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label={pages.guarantee.eyebrow}>
+    <div class="container stack-lg">
+      {s.featuredResult && <ResultHighlight locale={locale} id={s.featuredResult} />}
+      <Guarantee locale={locale} href={contactWithInterest(s.slug)} />
+    </div>
+  </section>
+
+  <!-- Solution -->
+  <section class="section" aria-labelledby="solution-title">
+    <div class="container">
+      <div class="solution">
+        <SectionHead eyebrow={ui.common.benefitLabel} title={s.solution.title} id="solution-title" />
+        <div class="solution__text prose" data-reveal>
+          {s.solution.paragraphs.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <h3 class="features__title" data-reveal>{ui.common.whatWeBuild}</h3>
+      <ul role="list" class="features">
+        {s.features.map((f, i) => (
+          <li class="feature" data-reveal style={`--d:${i % 3}`}>
+            <span class="feature__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <h4 class="h4">{f.title}</h4>
+            <p>{f.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Signature visual -->
+  <section class="section section--pale" aria-labelledby="visual-title">
+    <div class="container">
+      <SectionHead title={s.visual.title} id="visual-title" center />
+      <div data-reveal><ServiceVisual name={s.visual.key} locale={locale} /></div>
+      <p class="visual__caption">{s.visual.caption}</p>
+    </div>
+  </section>
+
+  {s.showCampaign && <NewYearPromo locale={locale} hideSecondary />}
+
+  {s.showCalculator && (
+    <section class="section" aria-labelledby="calc-title">
+      <div class="container">
+        <SectionHead eyebrow={ui.calculator.eyebrow} title={ui.calculator.heading} lead={ui.calculator.lead} id="calc-title" />
+        <div data-reveal><Calculator locale={locale} /></div>
+      </div>
+    </section>
+  )}
+
+  <!-- How it works -->
+  <section class:list={['section', { 'section--line': s.showCalculator }]} id="how" aria-labelledby="how-title">
+    <div class="container">
+      <SectionHead eyebrow={ui.common.howItWorks} title={ui.common.howItWorksTitle} id="how-title" />
+      <ProcessSteps steps={s.steps} stepLabel={ui.common.step} />
+    </div>
+  </section>
+
+  <!-- Benefits -->
+  <section class="section dark" aria-labelledby="benefits-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container benefits">
+      <div data-reveal>
+        <p class="eyebrow">{ui.common.benefitLabel}</p>
+        <h2 class="h2" id="benefits-title">{s.outcome}</h2>
+        <ul class="checklist benefits__list">
+          {s.benefits.map((b) => <li>{b}</li>)}
+        </ul>
+      </div>
+      <div class="benefits__side" data-reveal style="--d:1">
+        <div class="card">
+          <p class="benefits__label">{ui.common.bestFor}</p>
+          <ul role="list" class="benefits__pills">
+            {s.bestFor.map((b) => <li class="pill">{b}</li>)}
+          </ul>
+        </div>
+        {s.note && (
+          <div class="card note">
+            <span class="note__icon"><Icon name="shield" size={22} /></span>
+            <h3 class="h4">{s.note.title}</h3>
+            <p>{s.note.text}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Real client work that used this service -->
+  <ServiceCases service={s.slug} locale={locale} />
+
+  <!-- Under the hood + FAQ -->
+  <section class="section" aria-labelledby="faq-title">
+    <div class="container split">
+      <div data-reveal>
+        <details class="hood">
+          <summary>
+            <span class="icon-badge"><Icon name="wrench" /></span>
+            <span>
+              <span class="hood__title">{ui.common.underTheHood}</span>
+              <span class="hood__lead">{ui.common.underTheHoodLead}</span>
+            </span>
+            <Icon name="chevronDown" class="hood__chev" />
+          </summary>
+          <p>{s.technical}</p>
+        </details>
+      </div>
+      <div data-reveal style="--d:1">
+        <h2 class="h3 split__title" id="faq-title">{ui.common.questions}</h2>
+        <FaqList items={s.faqs} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Promise -->
+  <section class="section section--pale" aria-labelledby="promise-title">
+    <div class="deco deco--light" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={pages.promises.eyebrow} title={pages.promises.title} id="promise-title" center />
+      <Promises locale={locale} compact showFast={Boolean(s.fast)} />
+    </div>
+  </section>
+
+  <!-- Related -->
+  <section class="section" aria-labelledby="related-title">
+    <div class="container">
+      <SectionHead title={ui.common.relatedServices} id="related-title" />
+      <div class="grid grid--3">
+        {related.map((r, i) => <ServiceCard service={r} locale={locale} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={s.cta.title} text={s.cta.text} button={s.cta.button} href={contactHref} />
+</BaseLayout>
+
+<style>
+  .signs {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--d-line);
+    backdrop-filter: blur(6px);
+  }
+  .signs--light {
+    margin-top: 2rem;
+    background: var(--white);
+    border-color: var(--line);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: none;
+  }
+  .signs--light li {
+    color: var(--ink-2);
+  }
+  .hero-compare :global(.sc__frame) {
+    max-width: none;
+  }
+  .hero-compare :global(.sc__caption) {
+    color: var(--d-muted);
+  }
+  .signs__title {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.1rem;
+  }
+  .signs ul {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .signs li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.75rem;
+    color: #d3e0ee;
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  .signs li span {
+    width: 20px;
+    height: 20px;
+    margin-top: 0.15rem;
+    border-radius: 6px;
+    border: 1.5px solid rgba(54, 200, 239, 0.5);
+    position: relative;
+  }
+  .signs li span::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 2px;
+    background: var(--grad);
+  }
+
+  .problem {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 1000px) {
+    .problem {
+      grid-template-columns: 1.4fr 0.8fr;
+      gap: 5rem;
+    }
+  }
+  .problem__story {
+    margin-top: 1.5rem;
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
+    line-height: 1.7;
+    color: var(--ink-2);
+    max-width: 62ch;
+  }
+  .problem__cost {
+    padding: 2rem;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 4px solid #e08a6d;
+    box-shadow: var(--shadow-sm);
+  }
+  .problem__cost-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a2492a;
+  }
+  .problem__cost p {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    font-weight: 650;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .solution {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 1000px) {
+    .solution {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .solution__text {
+    font-size: 1.1rem;
+    color: var(--ink-2);
+  }
+  @media (min-width: 1000px) {
+    .solution__text {
+      padding-top: 2.2rem;
+    }
+  }
+  .features__title {
+    margin: clamp(1rem, 3vw, 2rem) 0 1.5rem;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .features {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 720px) {
+    .features {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .features {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .feature {
+    padding: 1.75rem 1.5rem 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .feature__n {
+    display: block;
+    margin-bottom: 0.9rem;
+    color: var(--blue-700);
+    font-weight: 700;
+  }
+  .feature p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.99rem;
+  }
+  .visual__caption {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .benefits {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 1000px) {
+    .benefits {
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 5rem;
+      align-items: center;
+    }
+  }
+  .benefits .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .benefits__list {
+    margin-top: 2rem;
+    font-size: 1.1rem;
+  }
+  .benefits__side {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .benefits__label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-400);
+    margin-bottom: 1rem;
+  }
+  .benefits__pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .note__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .note p {
+    margin-top: 0.5rem;
+    color: var(--d-muted);
+    font-size: 0.98rem;
+  }
+
+  .split {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 1000px) {
+    .split {
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .split__title {
+    margin-bottom: 1.25rem;
+  }
+  .hood {
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--pale);
+    padding: 1.5rem;
+  }
+  .hood summary {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .hood summary::-webkit-details-marker {
+    display: none;
+  }
+  .hood__title {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.15rem;
+  }
+  .hood__lead {
+    display: block;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .hood summary :global(.hood__chev) {
+    margin-left: auto;
+    flex: none;
+    transition: transform 0.3s var(--ease);
+  }
+  .hood[open] summary :global(.hood__chev) {
+    transform: rotate(180deg);
+  }
+  .hood p {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .stack-lg {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+</style>

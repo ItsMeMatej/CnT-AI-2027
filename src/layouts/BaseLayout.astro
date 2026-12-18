@@ -1,0 +1,225 @@
+---
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { site, isCampaignLive, isSeasonalLive } from '../config/site';
+import { getContent, htmlLang, ogLocale, defaultLocale, locales, localizePath, splitLocale, type Locale } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  locale?: Locale;
+  /** Route path without locale prefix, e.g. '/services'. Defaults to the current URL. */
+  path?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+  /** Extra JSON-LD objects for this page. */
+  jsonLd?: Record<string, unknown>[];
+  /** Use the full title as-is (homepage). Otherwise " | CnT AI" is appended. */
+  rawTitle?: boolean;
+}
+
+const {
+  title,
+  description,
+  locale = defaultLocale,
+  path = Astro.url.pathname,
+  ogImage = site.defaultOgImage,
+  ogType = 'website',
+  noindex = false,
+  jsonLd = [],
+  rawTitle = false,
+} = Astro.props;
+const { ui } = getContent(locale);
+
+const fullTitle = rawTitle ? title : `${title} | ${site.name}`;
+// Route path without trailing slash or locale prefix, e.g. '/services'.
+const cleanPath = splitLocale(path !== '/' ? path.replace(/\/$/, '') : '/').path;
+const urlFor = (l: Locale) => site.url + localizePath(cleanPath, l);
+const canonical = urlFor(locale);
+/** The same page in every language (hreflang), plus the default for unmatched languages. */
+const alternates = locales.map((l) => ({ locale: l, hreflang: htmlLang[l], href: urlFor(l) }));
+const altPaths = Object.fromEntries(locales.map((l) => [l, localizePath(cleanPath, l)]));
+const ogImageUrl = new URL(ogImage, site.url).href;
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  '@id': `${site.url}/#organization`,
+  name: site.name,
+  url: site.url,
+  logo: `${site.url}/brand/cnt-ai-mark-512.png`,
+  image: ogImageUrl,
+  description: ui.meta.orgDescription,
+  telephone: site.contact.phoneDisplay.replace(/\s/g, ''),
+  email: site.contact.email,
+  address: { '@type': 'PostalAddress', addressLocality: site.contact.city, addressCountry: site.contact.countryCode },
+  areaServed: site.contact.country,
+  sameAs: Object.values(site.social).filter(Boolean),
+};
+const structured = [organization, ...jsonLd];
+
+// Campaign + seasonal switches, re-checked in the browser so a page built
+// earlier never shows an expired offer or out-of-season decoration.
+const clientFlags = {
+  campaign: isCampaignLive() ? { id: site.campaign.id, start: site.campaign.startsAt, end: site.campaign.endsAt } : null,
+  seasonalUntil: isSeasonalLive() ? site.seasonal.until : null,
+  locale,
+  altPaths,
+};
+---
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={urlFor(defaultLocale)} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content={site.themeColor} />
+
+    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ui.meta.ogImageAlt} />
+    <meta property="og:locale" content={ogLocale[locale]} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <script is:inline define:vars={{ clientFlags }}>
+      (function () {
+        var d = document.documentElement, now = Date.now(), c = clientFlags.campaign;
+        // Remembered language choice (set only by the language switcher): open the same page in that language.
+        try {
+          var pref = localStorage.getItem('cnt-lang');
+          if (pref && pref !== clientFlags.locale && clientFlags.altPaths[pref]) {
+            location.replace(clientFlags.altPaths[pref] + location.search + location.hash);
+            return;
+          }
+        } catch (e) {}
+        d.classList.add('js');
+        if (c && now >= Date.parse(c.start) && now < Date.parse(c.end)) {
+          d.classList.add('campaign-live');
+          var dismissed = false;
+          try { dismissed = sessionStorage.getItem('promo-dismissed-' + c.id) === '1'; } catch (e) {}
+          if (!dismissed) d.classList.add('has-promo');
+        }
+        if (clientFlags.seasonalUntil && now < Date.parse(clientFlags.seasonalUntil)) d.classList.add('seasonal');
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(structured.length === 1 ? structured[0] : structured)} />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">{ui.nav.skip}</a>
+    <Header locale={locale} path={cleanPath} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    <script>
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Staggered groups: every child of [data-stagger] reveals in sequence.
+      document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((group) => {
+        Array.from(group.children).forEach((child, i) => {
+          (child as HTMLElement).setAttribute('data-reveal', '');
+          (child as HTMLElement).style.setProperty('--d', String(i % 6));
+        });
+      });
+
+      // Count-up numbers: <span data-count="260" data-suffix="+">260+</span>.
+      // The final value is in the HTML; it animates once, from zero, when first seen.
+      const countUp = (el: HTMLElement) => {
+        const target = Number(el.dataset.count ?? 0);
+        const suffix = el.dataset.suffix ?? '';
+        if (reduced || !target) return;
+        const start = performance.now();
+        const dur = 1800;
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 4);
+          el.textContent = Math.round(target * eased).toLocaleString(document.documentElement.lang || 'en') + (p === 1 ? suffix : '');
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      const reveals = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const counters = document.querySelectorAll<HTMLElement>('[data-count]');
+      if ('IntersectionObserver' in window && !reduced) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              if (el.hasAttribute('data-count')) countUp(el);
+              else el.classList.add('is-in');
+              io.unobserve(el);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        reveals.forEach((el) => io.observe(el));
+        counters.forEach((el) => io.observe(el));
+
+        // Pause looping decorative animations while they are off-screen.
+        const anim = new IntersectionObserver((entries) => {
+          for (const e of entries) (e.target as HTMLElement).classList.toggle('is-offscreen', !e.isIntersecting);
+        });
+        document.querySelectorAll('[data-anim]').forEach((el) => anim.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 100;
+    padding: 0.75rem 1.1rem;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: var(--shadow);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+  main:focus {
+    outline: none;
+  }
+  .no-scroll,
+  .no-scroll body {
+    overflow: hidden;
+  }
+  /* Campaign content shows only while the campaign is live in the visitor's browser. */
+  html:not(.campaign-live) .campaign-only {
+    display: none !important;
+  }
+</style>

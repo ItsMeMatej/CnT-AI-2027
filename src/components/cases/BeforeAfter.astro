@@ -1,0 +1,183 @@
+---
+/**
+ * Before → after figures for review growth, exactly as supplied
+ * (approximate starting points are shown with "~").
+ * The bars are drawn to scale from those figures.
+ */
+import Icon from '../Icon.astro';
+import type { CaseId } from '../../content/case-studies';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  caseId: CaseId;
+  locale: Locale;
+  tone?: 'dark' | 'light';
+  size?: 'xl' | 'md';
+}
+const { caseId, locale, tone = 'dark', size = 'xl' } = Astro.props;
+const { caseStudies } = getContent(locale);
+const c = caseStudies.items[caseId].comparison;
+const u = caseStudies.ui;
+const num = (v: string) => Number(v.replace(/[^\d]/g, '')) || 0;
+const pct = c ? Math.max(6, Math.round((num(c.before.value) / num(c.after.value)) * 100)) : 0;
+---
+{c && (
+  <div class:list={['ba', `ba--${tone}`, `ba--${size}`]} data-reveal>
+    <p class="sr-only">{c.label}: {u.before} {c.before.value} {c.before.label}; {u.after} {c.after.value} {c.after.label}{c.period ? `, ${c.period}` : ''}.</p>
+    <div class="ba__row" aria-hidden="true">
+      <div class="ba__col">
+        <span class="ba__tag">{u.before}</span>
+        <span class="ba__num ba__num--before">{c.before.value}</span>
+        <span class="ba__lbl">{c.before.label}</span>
+      </div>
+      <span class="ba__arrow"><Icon name="arrow" size={size === 'xl' ? 30 : 22} /></span>
+      <div class="ba__col">
+        <span class="ba__tag ba__tag--after">{u.after}</span>
+        <span class="ba__num ba__num--after">{c.after.value}</span>
+        <span class="ba__lbl">{c.after.label}</span>
+      </div>
+    </div>
+    <div class="ba__bars" aria-hidden="true">
+      <span class="ba__bar ba__bar--before" style={`--w:${pct}%`}></span>
+      <span class="ba__bar ba__bar--after" style="--w:100%"></span>
+    </div>
+    {c.period && <p class="ba__period" aria-hidden="true"><Icon name="clock" size={15} />{c.period}</p>}
+  </div>
+)}
+
+<style>
+  .ba {
+    display: grid;
+    gap: 1.1rem;
+  }
+  .ba__row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: end;
+    gap: clamp(0.75rem, 3vw, 2rem);
+  }
+  .ba__col {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .ba__tag {
+    justify-self: start;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(82, 98, 123, 0.12);
+  }
+  .ba--dark .ba__tag {
+    color: var(--d-muted);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .ba__tag--after {
+    color: var(--navy-950) !important;
+    background: var(--grad-btn) !important;
+  }
+  .ba__num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .ba--xl .ba__num {
+    font-size: clamp(3rem, 9vw, 6.5rem);
+  }
+  .ba--md .ba__num {
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+  }
+  .ba__num--before {
+    color: var(--muted);
+    opacity: 0.75;
+  }
+  .ba--dark .ba__num--before {
+    color: var(--d-muted);
+  }
+  .ba__num--after {
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .ba--dark .ba__num--after {
+    background-image: var(--grad-text-dark);
+    filter: drop-shadow(0 8px 30px rgba(54, 200, 239, 0.3));
+  }
+  .ba__lbl {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .ba__arrow {
+    align-self: center;
+    color: var(--teal-600);
+    padding-top: 1.2rem;
+  }
+  .ba--dark .ba__arrow {
+    color: var(--cyan-400);
+  }
+  .ba__bars {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ba__bar {
+    display: block;
+    height: 10px;
+    width: var(--w);
+    border-radius: 999px;
+    transform-origin: left;
+  }
+  .ba__bar--before {
+    background: rgba(82, 98, 123, 0.3);
+  }
+  .ba--dark .ba__bar--before {
+    background: rgba(169, 187, 209, 0.3);
+  }
+  .ba__bar--after {
+    background: var(--grad);
+    box-shadow: 0 6px 20px -6px rgba(54, 200, 239, 0.6);
+  }
+  .ba:global(.is-in) .ba__bar {
+    animation: grow 1.2s var(--ease) both;
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0.05);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ba__bar {
+      animation: none !important;
+    }
+  }
+  .ba__period {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--teal-600);
+  }
+  .ba--dark .ba__period {
+    color: var(--cyan-300);
+  }
+  @media (max-width: 420px) {
+    .ba__row {
+      grid-template-columns: 1fr;
+    }
+    .ba__arrow {
+      transform: rotate(90deg);
+      justify-self: start;
+      padding: 0;
+    }
+  }
+</style>

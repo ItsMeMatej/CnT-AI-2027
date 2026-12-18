@@ -1,0 +1,293 @@
+---
+/**
+ * Illustration: two competing local businesses in a search-results style list.
+ * Fictional businesses and numbers, clearly labelled — not a real search result or ranking.
+ */
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+
+interface Props {
+  locale?: Locale;
+}
+const t = getContent(Astro.props.locale ?? defaultLocale).visuals.compare;
+const top = t.results.filter((r) => r.win);
+const buried = t.results.filter((r) => !r.win);
+const stars = (n: number) => Array.from({ length: 5 }, (_, i) => (i < Math.round(n) ? 'on' : 'off'));
+---
+<figure class="sc" data-reveal>
+  <div class="sc__frame">
+    <div class="sc__bar" aria-hidden="true">
+      <span class="sc__dots"><i></i><i></i><i></i></span>
+      <span class="sc__search"><Icon name="search" size={16} />{t.query}</span>
+    </div>
+
+    <p class="sc__label">{t.listLabel}</p>
+
+    <ol class="sc__list" role="list">
+      {[...top, ...buried].map((r, i) => (
+        <>
+        {!r.win && i === top.length && (
+          <li class="sc__pager" aria-hidden="true">
+            <span class="sc__pages">
+              <b class="is-on">1</b><b>2</b><b>3</b><b>4</b><b>5</b><span class="sc__next">{t.pager.next} ›</span>
+            </span>
+            <span class="sc__page-label">{t.pager.buriedPage}</span>
+          </li>
+        )}
+        <li class:list={['sc__item', { 'sc__item--win': r.win, 'sc__item--buried': !r.win }]}>
+          <span class="sc__pin" aria-hidden="true">{r.win ? String.fromCharCode(65 + i) : ''}</span>
+          <div class="sc__body">
+            <p class="sc__name">{r.name}</p>
+            <p class="sc__rating">
+              <b>{r.rating}</b>
+              <span class="sc__stars" aria-hidden="true">{stars(Number(r.rating.replace(',', '.'))).map((s) => <i class={s}>★</i>)}</span>
+              <span class="sc__count">({r.count})</span>
+            </p>
+            <p class="sc__meta">{r.meta}</p>
+            <p class="sc__latest"><Icon name="chat" size={14} />{r.latest}</p>
+          </div>
+          {r.win && <span class="sc__tag">{t.winTag}</span>}
+        </li>
+        </>
+      ))}
+    </ol>
+
+    <p class="sc__question"><Icon name="arrow" size={16} />{t.question}</p>
+  </div>
+  <figcaption class="sc__caption">{t.caption}</figcaption>
+</figure>
+
+<style>
+  .sc {
+    margin: 0;
+  }
+  .sc__frame {
+    position: relative;
+    max-width: 760px;
+    margin-inline: auto;
+    padding: 1.1rem clamp(1rem, 3vw, 1.6rem) 1.4rem;
+    border-radius: var(--radius-lg);
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 70px -40px rgba(17, 28, 50, 0.45), 0 2px 6px rgba(17, 28, 50, 0.05);
+  }
+  .sc__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .sc__dots {
+    display: none;
+    gap: 6px;
+  }
+  .sc__dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  @media (min-width: 560px) {
+    .sc__dots {
+      display: inline-flex;
+    }
+  }
+  .sc__search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 8px -4px rgba(17, 28, 50, 0.2);
+    color: var(--ink);
+    font-size: 0.95rem;
+  }
+  .sc__search :global(svg) {
+    color: var(--muted);
+  }
+  .sc__label {
+    margin: 1rem 0 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sc__list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sc__item {
+    position: relative;
+    display: flex;
+    gap: 0.9rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    background: #fbfdff;
+    opacity: 0.78;
+  }
+  .sc__item--buried {
+    opacity: 0.5;
+    filter: saturate(0.4);
+    transform: scale(0.97);
+    transform-origin: top center;
+  }
+  .sc__pager {
+    display: grid;
+    justify-items: center;
+    gap: 0.55rem;
+    padding: 0.4rem 0 0.2rem;
+  }
+  .sc__pages {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--blue-700);
+  }
+  .sc__pages b {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-weight: 600;
+  }
+  .sc__pages b.is-on {
+    background: var(--navy-900);
+    color: #fff;
+  }
+  .sc__next {
+    margin-left: 0.3rem;
+    font-weight: 600;
+  }
+  .sc__page-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sc__page-label::before,
+  .sc__page-label::after {
+    content: '';
+    flex: 1;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .sc__item--win {
+    opacity: 1;
+    background: #fff;
+    border-color: rgba(54, 200, 239, 0.7);
+    box-shadow: 0 0 0 4px rgba(54, 200, 239, 0.14), 0 18px 40px -24px rgba(33, 159, 232, 0.6);
+  }
+  .sc__pin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #9aa9bc;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .sc__pin {
+    line-height: 1;
+  }
+  .sc__item--win .sc__pin {
+    background: var(--grad-btn);
+    color: var(--navy-950);
+  }
+  .sc__body {
+    min-width: 0;
+  }
+  .sc__name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.05rem;
+    color: var(--blue-700);
+  }
+  .sc__rating {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.2rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+  }
+  .sc__stars i {
+    font-style: normal;
+    color: #d5dde8;
+  }
+  .sc__stars i.on {
+    color: #f5b400;
+  }
+  .sc__item--win .sc__count {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .sc__meta {
+    margin: 0.15rem 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .sc__latest {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+  .sc__latest :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--muted);
+  }
+  .sc__tag {
+    position: absolute;
+    top: -0.7rem;
+    right: 1rem;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--navy-900);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .sc__question {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.1rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: clamp(1.05rem, 2.2vw, 1.25rem);
+    color: var(--ink);
+  }
+  .sc__question :global(svg) {
+    color: var(--blue-500);
+  }
+  .sc__caption {
+    max-width: 760px;
+    margin: 0.8rem auto 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>

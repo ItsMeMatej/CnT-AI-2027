@@ -1,0 +1,199 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import ContactForm from '../components/ContactForm.astro';
+import CapacityNotice from '../components/CapacityNotice.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pages, ui } = getContent(locale);
+const c = pages.contact;
+const jsonLd = [{ '@context': 'https://schema.org', '@type': 'ContactPage', name: c.meta.title, url: `${site.url}${localizePath(routes.contact, locale)}` }];
+---
+<BaseLayout title={c.meta.title} description={c.meta.description} locale={locale} path={routes.contact} jsonLd={jsonLd}>
+  <PageHero eyebrow={c.hero.eyebrow} title={c.hero.title} lead={c.hero.lead} />
+
+  <section class="section contact-sec">
+    <div class="container contact">
+      <div class="contact__form">
+        <CapacityNotice locale={locale} />
+        <ContactForm locale={locale} />
+      </div>
+
+      <aside class="contact__side">
+        <div class="next">
+          <h2 class="h3">{c.nextTitle}</h2>
+          <ol role="list">
+            {c.next.map((n, i) => (
+              <li>
+                <span class="next__n">{i + 1}</span>
+                <div><strong>{n.title}</strong><p>{n.text}</p></div>
+              </li>
+            ))}
+          </ol>
+          {site.contact.responseTime && <p class="next__resp"><Icon name="clock" size={18} />{c.responsePrefix} {site.contact.responseTime}.</p>}
+        </div>
+
+        {site.bookingUrl && (
+          <a href={site.bookingUrl} class="booking card card--hover" target="_blank" rel="noopener">
+            <span class="icon-badge"><Icon name="calendar" /></span>
+            <span><strong>{c.bookingLabel}</strong><span>{c.bookingText}</span></span>
+            <Icon name="arrowUpRight" />
+          </a>
+        )}
+
+        <div class="direct card">
+          <h2 class="h4">{c.directTitle}</h2>
+          <ul role="list">
+            <li>
+              <span class="icon-badge"><Icon name="phone" /></span>
+              <span><small>{c.phoneLabel}</small><a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></span>
+            </li>
+            <li>
+              <span class="icon-badge"><Icon name="mail" /></span>
+              <span><small>{c.emailLabel}</small><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></span>
+            </li>
+            <li>
+              <span class="icon-badge"><Icon name="pin" /></span>
+              <span><small>{c.locationLabel}</small>{ui.place.city}, {ui.place.country}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="expect">
+          <h2 class="h4">{c.expectTitle}</h2>
+          <ul class="checklist">{c.expect.map((e) => <li>{e}</li>)}</ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-sec {
+    padding-top: clamp(3rem, 6vw, 5rem);
+    background: linear-gradient(var(--pale), var(--white) 70%);
+  }
+  .contact {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1060px) {
+    .contact {
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+  .contact__form {
+    display: grid;
+    gap: 1.25rem;
+    scroll-margin-top: calc(var(--header-offset) + 1rem);
+  }
+  .contact__side {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .next {
+    padding: 2rem;
+    border-radius: var(--radius-xl);
+    color: var(--d-text);
+    background:
+      radial-gradient(100% 80% at 100% 0%, rgba(54, 200, 239, 0.16), transparent 60%),
+      linear-gradient(160deg, var(--navy-800), var(--navy-900));
+  }
+  .next ol {
+    display: grid;
+    gap: 1.25rem;
+    margin: 1.5rem 0 0;
+  }
+  .next li {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 0.9rem;
+  }
+  .next__n {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .next strong {
+    font-family: var(--font-display);
+  }
+  .next p {
+    margin-top: 0.15rem;
+    font-size: 0.94rem;
+    color: var(--d-muted);
+  }
+  .next__resp {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--d-line);
+    font-weight: 600;
+  }
+  .booking {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    text-decoration: none;
+  }
+  .booking strong {
+    display: block;
+    font-family: var(--font-display);
+  }
+  .booking span span {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .direct ul {
+    display: grid;
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+  }
+  .direct li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.9rem;
+    align-items: center;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .direct small {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .direct a {
+    text-decoration: none;
+  }
+  .direct a:hover {
+    color: var(--blue-700);
+  }
+  .expect {
+    padding: 0.5rem 0.5rem 0;
+  }
+  .expect h2 {
+    margin-bottom: 1.1rem;
+  }
+  .expect li {
+    font-size: 0.98rem;
+  }
+</style>

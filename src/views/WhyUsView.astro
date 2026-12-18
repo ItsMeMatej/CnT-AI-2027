@@ -1,0 +1,235 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import Promises from '../components/Promises.astro';
+import CapacityNotice from '../components/CapacityNotice.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pages, ui } = getContent(locale);
+const w = pages.whyUs;
+const L = (p: string) => localizePath(p, locale);
+const icons = ['target', 'compass', 'layers', 'bolt', 'handshake', 'eye'] as const;
+---
+<BaseLayout title={w.meta.title} description={w.meta.description} locale={locale} path={routes.whyUs}>
+  <PageHero eyebrow={w.hero.eyebrow} title={w.hero.title} lead={w.hero.lead} wide>
+    <a href={L(routes.contact)} class="btn btn--primary btn--lg">{ui.cta.consultation}<Icon name="arrow" /></a>
+  </PageHero>
+
+  <!-- Comparison -->
+  <section class="section" aria-labelledby="compare-title">
+    <div class="container">
+      <SectionHead eyebrow={w.compare.eyebrow} title={w.compare.title} id="compare-title" />
+      <div class="cmp" role="table" aria-label={w.compare.title} data-reveal>
+        <div class="cmp__row cmp__row--head" role="row">
+          <span role="columnheader"><span class="sr-only">{w.compare.colTopic}</span></span>
+          <span role="columnheader">{w.compare.colA}</span>
+          <span role="columnheader" class="cmp__us">{w.compare.colB}</span>
+        </div>
+        {w.compare.rows.map((r) => (
+          <div class="cmp__row" role="row">
+            <span role="rowheader" class="cmp__label">{r.label}</span>
+            <span role="cell" class="cmp__a"><small>{w.compare.colA}</small>{r.a}</span>
+            <span role="cell" class="cmp__b"><small>{w.compare.colB}</small><Icon name="check" size={18} />{r.b}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Principles -->
+  <section class="section section--pale" aria-labelledby="principles-title">
+    <div class="container">
+      <SectionHead eyebrow={w.principles.eyebrow} title={w.principles.title} id="principles-title" />
+      <ul role="list" class="grid grid--3">
+        {w.principles.items.map((p, i) => (
+          <li class="card principle" data-reveal style={`--d:${i % 3}`}>
+            <span class="icon-badge"><Icon name={icons[i]} /></span>
+            <h3 class="h4">{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Decision framework -->
+  <section class="section" aria-labelledby="decide-title">
+    <div class="container">
+      <SectionHead eyebrow={w.decide.eyebrow} title={w.decide.title} lead={w.decide.lead} id="decide-title" />
+      <div class="decide">
+        <div class="decide__col decide__col--auto" data-reveal>
+          <h3 class="h3"><Icon name="bolt" />{w.decide.automateTitle}</h3>
+          <ul class="checklist">{w.decide.automate.map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="decide__col decide__col--human" data-reveal style="--d:1">
+          <h3 class="h3"><Icon name="users" />{w.decide.humanTitle}</h3>
+          <ul class="xlist decide__human">{w.decide.human.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commitment -->
+  <section class="section section--pale" aria-labelledby="promise-title">
+    <div class="deco deco--light" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={pages.promises.eyebrow} title={pages.promises.title} lead={pages.promises.lead} id="promise-title" center />
+      <Promises locale={locale} />
+      <div class="cap"><CapacityNotice locale={locale} /></div>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={w.cta.title} text={w.cta.text} />
+</BaseLayout>
+
+<style>
+  .cmp {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .cmp__row {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.4rem 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .cmp__row--head {
+    display: none;
+  }
+  .cmp__label {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.08rem;
+  }
+  .cmp small {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cmp__a {
+    color: var(--muted);
+  }
+  .cmp__b {
+    font-weight: 600;
+  }
+  .cmp__b :global(svg) {
+    display: none;
+  }
+  @media (min-width: 860px) {
+    .cmp__row {
+      grid-template-columns: 0.7fr 1fr 1.2fr;
+      gap: 2rem;
+      padding: 1.4rem 2rem;
+      align-items: center;
+    }
+    .cmp__row:first-child,
+    .cmp__row--head + .cmp__row {
+      border-top: 0;
+    }
+    .cmp__row--head {
+      display: grid;
+      padding-block: 1rem;
+      background: var(--pale-2);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cmp__us {
+      color: var(--teal-600);
+    }
+    .cmp small {
+      display: none;
+    }
+    .cmp__b {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      padding: 0.9rem 1rem;
+      margin: -0.9rem -1rem;
+      border-radius: 12px;
+      background: linear-gradient(120deg, rgba(33, 159, 232, 0.07), rgba(32, 205, 184, 0.07));
+    }
+    .cmp__b :global(svg) {
+      display: block;
+      flex: none;
+      color: var(--teal-600);
+      margin-top: 0.15rem;
+    }
+  }
+  .principle {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+  .principle h3 {
+    margin-top: 0.5rem;
+  }
+  .principle p {
+    color: var(--muted);
+  }
+  .decide {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 860px) {
+    .decide {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .decide__col {
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    border-radius: var(--radius-xl);
+  }
+  .decide__col h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  .decide__col--auto {
+    color: var(--d-text);
+    background:
+      radial-gradient(100% 100% at 100% 0%, rgba(54, 200, 239, 0.18), transparent 60%),
+      linear-gradient(160deg, var(--navy-800), var(--navy-900));
+  }
+  .decide__col--auto h3 :global(svg) {
+    color: var(--cyan-400);
+  }
+  .decide__col--human {
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  .decide__col--human h3 :global(svg) {
+    color: var(--blue-700);
+  }
+  .decide__col li {
+    font-size: 1.05rem;
+  }
+  .decide__human li::before {
+    border: 0 !important;
+    background: var(--grad) center / 100% 100%;
+    -webkit-mask: radial-gradient(circle, #000 4px, transparent 5px);
+    mask: radial-gradient(circle, #000 4px, transparent 5px);
+  }
+  .commit-eyebrow {
+    margin-bottom: 1.25rem;
+  }
+  .cap:not(:empty) {
+    margin-top: 1.25rem;
+  }
+</style>

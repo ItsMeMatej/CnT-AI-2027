@@ -1,0 +1,117 @@
+---
+/** An exact excerpt of the owner's testimonial, placed next to the work it describes. */
+import Icon from '../Icon.astro';
+import { caseQuote } from '../../lib/case-copy';
+import type { CaseId } from '../../content/case-studies';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  caseId: CaseId;
+  excerpt: string;
+  locale: Locale;
+  tone?: 'light' | 'dark';
+}
+const { caseId, excerpt, locale, tone = 'light' } = Astro.props;
+const q = caseQuote(caseId, locale, excerpt);
+const { caseStudies } = getContent(locale);
+const copy = caseStudies.items[caseId];
+const u = caseStudies.ui;
+---
+{q.text && (
+  <figure class:list={['cq', `cq--${tone}`]} data-reveal>
+    <p class="cq__label"><Icon name="quote" size={16} />{u.inWords.replace('{name}', copy.owner)}</p>
+    <blockquote lang={q.translated ? locale : 'en'}><p>“{q.text}”</p></blockquote>
+    <figcaption>
+      — {q.attribution}
+      {q.translated && <span class="cq__tr">{u.translated}</span>}
+    </figcaption>
+    {q.translated && (
+      <details class="cq__orig">
+        <summary>{u.original}</summary>
+        <p lang="en">“{q.original}”</p>
+      </details>
+    )}
+  </figure>
+)}
+
+<style>
+  .cq {
+    position: relative;
+    margin: 0;
+    padding: 1.4rem 1.5rem 1.3rem 1.6rem;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, #fff, #f6fafd);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+  }
+  .cq::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 1.2rem;
+    bottom: 1.2rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--grad);
+  }
+  .cq--dark {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--d-line);
+    box-shadow: none;
+  }
+  .cq__label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal-600);
+  }
+  .cq--dark .cq__label {
+    color: var(--cyan-300);
+  }
+  .cq blockquote {
+    margin: 0.65rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .cq--dark blockquote {
+    color: var(--d-text);
+  }
+  .cq figcaption {
+    margin-top: 0.8rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .cq__tr {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .cq__orig {
+    margin-top: 0.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .cq__orig summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--blue-700);
+  }
+  .cq--dark .cq__orig summary {
+    color: var(--cyan-300);
+  }
+  .cq__orig p {
+    margin-top: 0.45rem;
+    font-style: italic;
+  }
+</style>

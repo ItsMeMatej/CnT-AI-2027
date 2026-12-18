@@ -1,0 +1,82 @@
+---
+/** Dark hero used at the top of inner pages. Title accepts simple inline HTML. */
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead?: string;
+  crumbs?: { href: string; label: string }[];
+  breadcrumbLabel?: string;
+  wide?: boolean;
+  /** Give the aside about half the width (for a large illustration). */
+  balanced?: boolean;
+}
+const { eyebrow, title, lead, crumbs = [], breadcrumbLabel = 'Breadcrumb', wide = false, balanced = false } = Astro.props;
+const hasAside = Astro.slots.has('aside');
+---
+<section class:list={['page-hero dark', { 'page-hero--split': hasAside, 'page-hero--balanced': balanced }]}>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="gridlines" aria-hidden="true"></div>
+  <div class="container page-hero__grid">
+    <div class="page-hero__copy">
+      {crumbs.length > 0 && (
+        <nav aria-label={breadcrumbLabel} class="crumbs">
+          <ol role="list">
+            {crumbs.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+          </ol>
+        </nav>
+      )}
+      <p class="eyebrow">{eyebrow}</p>
+      <h1 class:list={['h1', { wide }]} set:html={title} />
+      {lead && <p class="lead">{lead}</p>}
+      {Astro.slots.has('default') && <div class="btn-row btn-row--stack-sm"><slot /></div>}
+    </div>
+    {hasAside && <div class="page-hero__aside"><slot name="aside" /></div>}
+  </div>
+</section>
+<style>
+  .page-hero__grid {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .page-hero--split .page-hero__grid {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+    .page-hero--balanced .page-hero__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3rem, 5vw, 4.5rem);
+    }
+    /* Half-width text column: a slightly smaller headline keeps text and illustration on one screen. */
+    .page-hero--balanced h1 {
+      font-size: clamp(2.4rem, 3.4vw, 3.4rem);
+    }
+  }
+  h1.wide {
+    max-width: 22ch;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0 0 1.5rem;
+    font-size: 0.88rem;
+  }
+  .crumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--d-muted);
+  }
+  .crumbs li + li::before {
+    content: '/';
+    opacity: 0.5;
+  }
+  .crumbs a {
+    color: var(--d-muted);
+    text-decoration: none;
+  }
+  .crumbs a:hover {
+    color: var(--white);
+  }
+</style>

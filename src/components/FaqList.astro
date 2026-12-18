@@ -1,0 +1,103 @@
+---
+/** Accessible accordion built on native <details>. Answers may contain inline HTML. */
+interface Props {
+  items: { id?: string; q: string; a: string }[];
+}
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((item) => (
+    <details class="faq__item" id={item.id}>
+      <summary>
+        <span class="faq__q">{item.q}</span>
+        <span class="faq__icon" aria-hidden="true"></span>
+      </summary>
+      <div class="faq__a"><p set:html={item.a} /></div>
+    </details>
+  ))}
+</div>
+<style>
+  .faq {
+    border-top: 1px solid var(--line);
+  }
+  :global(.dark) .faq,
+  :global(.dark) .faq__item {
+    border-color: var(--d-line);
+  }
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.4rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__q {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.12rem;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  .faq__item summary:hover .faq__q {
+    color: var(--blue-700);
+  }
+  :global(.dark) .faq__item summary:hover .faq__q {
+    color: var(--cyan-300);
+  }
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    transition: background-color 0.25s, border-color 0.25s, transform 0.35s var(--ease);
+  }
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 1.75px;
+    margin: -1px 0 0 -6px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease);
+  }
+  .faq__icon::after {
+    transform: rotate(90deg);
+  }
+  .faq__item[open] .faq__icon {
+    background: var(--navy-850);
+    border-color: var(--navy-850);
+    color: var(--white);
+  }
+  :global(.dark) .faq__item[open] .faq__icon {
+    background: var(--cyan-400);
+    border-color: var(--cyan-400);
+    color: var(--navy-950);
+  }
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(0deg);
+  }
+  .faq__a {
+    padding: 0 3.5rem 1.6rem 0.25rem;
+    color: var(--ink-2);
+    max-width: 75ch;
+  }
+  @media (max-width: 600px) {
+    .faq__a {
+      padding-right: 0.25rem;
+    }
+  }
+</style>

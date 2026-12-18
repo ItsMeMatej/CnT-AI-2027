@@ -1,0 +1,107 @@
+---
+/** Privacy Policy / Terms of Use, rendered from the editable templates in content/<locale>/legal.ts. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getContent, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  doc: 'privacy' | 'terms';
+}
+const { locale, doc } = Astro.props;
+const { legal, ui } = getContent(locale);
+const d = legal[doc];
+const lg = site.legal;
+const entity = lg.legalEntityName || site.name;
+const fill = (t: string) =>
+  t
+    .replaceAll('{name}', site.name)
+    .replaceAll('{entity}', entity)
+    .replaceAll('{email}', site.contact.email)
+    .replaceAll('{phone}', site.contact.phoneDisplay)
+    .replaceAll('{city}', ui.place.city)
+    .replaceAll('{country}', ui.place.country);
+const identity = [
+  [legal.identityLabels.entity, lg.legalEntityName],
+  [legal.identityLabels.registration, lg.registrationNumber],
+  [legal.identityLabels.tax, lg.taxNumber],
+  [legal.identityLabels.address, lg.registeredAddress],
+].filter(([, v]) => v);
+const updated = new Date(lg.lastUpdated).toLocaleDateString(ui.meta.dateLocale, { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<BaseLayout title={d.meta.title} description={d.meta.description} locale={locale} path={doc === 'privacy' ? routes.privacy : routes.terms}>
+  <section class="legal-hero dark">
+    <div class="container container--narrow">
+      <h1 class="h2">{d.title}</h1>
+      <p class="legal-updated">{legal.updatedLabel}: {updated}</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container container--narrow legal">
+      {!lg.reviewed && <p class="legal__draft">{fill(legal.draftNotice)}</p>}
+      <p class="lead">{fill(d.intro)}</p>
+      {identity.length > 0 && (
+        <dl class="legal__id">
+          {identity.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+        </dl>
+      )}
+      {d.sections.map((s) => (
+        <section>
+          <h2 class="h4">{s.heading}</h2>
+          {s.paragraphs.map((p) => <p>{fill(p)}</p>)}
+          {s.list && <ul>{s.list.map((li) => <li>{fill(li)}</li>)}</ul>}
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-hero {
+    padding-top: calc(var(--header-offset) + 3.5rem);
+    padding-bottom: 3rem;
+  }
+  .legal-updated {
+    margin-top: 0.75rem;
+    color: var(--d-muted);
+  }
+  .legal {
+    display: grid;
+    gap: 2rem;
+  }
+  .legal section {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .legal p,
+  .legal li {
+    color: var(--ink-2);
+  }
+  .legal ul {
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .legal__draft {
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--pale);
+    border: 1px solid var(--line);
+    font-size: 0.93rem;
+  }
+  .legal__id {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.4rem 1.5rem;
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .legal__id dt {
+    font-weight: 600;
+  }
+  .legal__id dd {
+    margin: 0;
+  }
+</style>

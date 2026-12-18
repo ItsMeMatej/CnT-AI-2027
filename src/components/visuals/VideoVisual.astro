@@ -1,0 +1,61 @@
+---
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+interface Props {
+  locale?: Locale;
+}
+const t = getContent(Astro.props.locale ?? defaultLocale).visuals.video;
+const days = t.days;
+const planned = [0, 2, 4, 5];
+---
+<div class="vv">
+  <div class="vv__card">
+    <span class="vv__step">{t.step1}</span>
+    <strong class="vv__idea">{t.idea}</strong>
+    <p>{t.ideaText}</p>
+  </div>
+  <div class="vv__card vv__card--dark">
+    <span class="vv__step">{t.step2}</span>
+    <div class="vv__frames" aria-hidden="true">
+      <div class="vv__f vv__f--v"><Icon name="play" size={22} /></div>
+      <div class="vv__f vv__f--s"><Icon name="play" size={22} /></div>
+      <div class="vv__f vv__f--h"><Icon name="play" size={22} /></div>
+    </div>
+    <ul role="list" class="vv__labels">
+      {t.formats.map((f) => <li><b>{f.ratio}</b> {f.label}</li>)}
+    </ul>
+  </div>
+  <div class="vv__card">
+    <span class="vv__step">{t.step3}</span>
+    <ul role="list" class="vv__week" aria-hidden="true">
+      {days.map((d, i) => <li class:list={{ on: planned.includes(i) }}><small>{d}</small><span></span></li>)}
+    </ul>
+    <p>{t.scheduleText}</p>
+  </div>
+</div>
+<style>
+  .vv { display: grid; gap: 1rem; }
+  @media (min-width: 960px) { .vv { grid-template-columns: 0.9fr 1.4fr 1fr; align-items: stretch; } }
+  .vv__card { padding: 1.5rem; border-radius: 22px; background: var(--white); border: 1px solid var(--line); }
+  .vv__card--dark { background: linear-gradient(160deg, var(--navy-800), var(--navy-900)); border-color: rgba(54, 200, 239, 0.22); color: var(--d-text); }
+  .vv__step { display: block; margin-bottom: 0.9rem; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-700); }
+  .vv__card--dark .vv__step { color: var(--cyan-400); }
+  .vv__idea { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.35; display: block; }
+  .vv__card p { margin-top: 0.75rem; font-size: 0.9rem; color: var(--muted); }
+  .vv__frames { display: flex; align-items: flex-end; gap: 0.75rem; }
+  .vv__f { position: relative; display: grid; place-items: center; border-radius: 14px; color: var(--white); background: linear-gradient(150deg, rgba(33, 159, 232, 0.9), rgba(32, 205, 184, 0.8)); overflow: hidden; }
+  .vv__f::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 50%, transparent 70%); transform: translateX(-100%); animation: sheen 4.5s ease-in-out infinite; }
+  .vv__f--s::after { animation-delay: 0.5s; }
+  .vv__f--h::after { animation-delay: 1s; }
+  @keyframes sheen { 40%, 100% { transform: translateX(100%); } }
+  .vv__f--v { width: 26%; aspect-ratio: 9 / 16; }
+  .vv__f--s { width: 32%; aspect-ratio: 1; }
+  .vv__f--h { width: 42%; aspect-ratio: 16 / 9; }
+  .vv__labels { display: grid; gap: 0.35rem; margin: 1.1rem 0 0; font-size: 0.85rem; color: var(--d-muted); }
+  .vv__labels b { display: inline-block; min-width: 3rem; color: var(--cyan-300); font-family: var(--font-mono); font-size: 0.8rem; }
+  .vv__week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.35rem; margin: 0; }
+  .vv__week li { display: grid; gap: 0.35rem; justify-items: center; }
+  .vv__week small { font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+  .vv__week span { width: 100%; aspect-ratio: 1; border-radius: 8px; background: var(--pale); border: 1px solid var(--line); }
+  .vv__week .on span { background: var(--grad); border: 0; }
+</style>

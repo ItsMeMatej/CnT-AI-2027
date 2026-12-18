@@ -1,0 +1,41 @@
+---
+/** Limited-capacity message. Renders nothing unless enabled in site config with a message. */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { getContent, type Locale } from '../i18n';
+interface Props {
+  locale: Locale;
+}
+const { ui } = getContent(Astro.props.locale);
+const cap = site.capacity;
+const show = cap.enabled && cap.message.trim() !== '';
+---
+{show && (
+  <aside class="capacity" aria-label={ui.claims.capacityLabel}>
+    <Icon name="calendar" size={20} />
+    <p>
+      <strong>{ui.claims.capacityLabel}:</strong> {cap.message}
+      {cap.nextAvailability && <> <span class="capacity__next">{cap.nextAvailability}</span></>}
+    </p>
+  </aside>
+)}
+<style>
+  .capacity {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid rgba(33, 159, 232, 0.3);
+    background: linear-gradient(120deg, rgba(33, 159, 232, 0.08), rgba(32, 205, 184, 0.08));
+    font-size: 0.97rem;
+  }
+  .capacity :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--blue-600);
+  }
+  .capacity__next {
+    font-weight: 700;
+  }
+</style>

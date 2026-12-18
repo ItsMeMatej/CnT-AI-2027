@@ -1,0 +1,210 @@
+---
+/**
+ * Reactivation: existing contacts → grouped → personalised message → replies to your team.
+ * Illustrative example message; no real customer data.
+ */
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+
+interface Props {
+  locale?: Locale;
+}
+
+const { locale = defaultLocale } = Astro.props;
+const { home, ui, visuals } = getContent(locale);
+const t = visuals.reactivation;
+const v = home.reactivation.visual;
+---
+<div class="rx" data-anim>
+  <div class="rx__col rx__list" data-reveal style="--d:0">
+    <p class="rx__label"><Icon name="database" size={16} />{v.listTitle}</p>
+    <ul role="list">
+      {v.groups.map((g, i) => (
+        <li style={`--i:${i}`}>
+          <span class="rx__dot"></span>
+          <span class="rx__name">{g}</span>
+          <span class="rx__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="rx__link" aria-hidden="true">
+    <svg viewBox="0 0 80 40" preserveAspectRatio="none"><path d="M0 20 H80" /></svg>
+  </div>
+
+  <div class="rx__col rx__msg" data-reveal style="--d:1">
+    <p class="rx__label"><Icon name="send" size={16} />{v.messageTitle}</p>
+    <div class="rx__bubble">{v.message}</div>
+    <p class="rx__meta"><Icon name="check" size={14} />{t.optOut}</p>
+  </div>
+
+  <div class="rx__link" aria-hidden="true">
+    <svg viewBox="0 0 80 40" preserveAspectRatio="none"><path d="M0 20 H80" /></svg>
+  </div>
+
+  <div class="rx__col rx__out" data-reveal style="--d:2">
+    <p class="rx__label"><Icon name="inbox" size={16} />{v.outcomeTitle}</p>
+    {t.replies.map((r, i) => (
+      <div class:list={['rx__reply', { 'rx__reply--b': i > 0 }]}>
+        <span class="rx__ava">{r.initial}</span>
+        <span>
+          <strong>{r.text}</strong>
+          <small>{r.meta}</small>
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+<p class="rx__note">{ui.common.illustrative}</p>
+
+<style>
+  .rx__note {
+    margin-top: 0.9rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .rx {
+    display: grid;
+    gap: 1rem;
+    align-items: center;
+  }
+  @media (min-width: 1000px) {
+    .rx {
+      grid-template-columns: 1fr 60px 1.05fr 60px 1fr;
+    }
+  }
+  .rx__col {
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #fff, #f8fbfe);
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow);
+  }
+  .rx__label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+  }
+  .rx__list ul {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .rx__list li {
+    display: grid;
+    grid-template-columns: 10px 1fr auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  .rx__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--grad);
+    animation: rx-blink 6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 1.2s);
+  }
+  @keyframes rx-blink {
+    0%, 70%, 100% { box-shadow: 0 0 0 0 rgba(54, 200, 239, 0); }
+    80% { box-shadow: 0 0 0 6px rgba(54, 200, 239, 0.25); }
+  }
+  .rx__bars {
+    display: flex;
+    gap: 3px;
+  }
+  .rx__bars i {
+    width: 14px;
+    height: 5px;
+    border-radius: 3px;
+    background: #d3e2ee;
+  }
+  .rx__link {
+    display: none;
+  }
+  @media (min-width: 1000px) {
+    .rx__link {
+      display: block;
+    }
+    .rx__link svg {
+      width: 100%;
+      height: 40px;
+      overflow: visible;
+    }
+    .rx__link path {
+      fill: none;
+      stroke: var(--blue-500);
+      stroke-width: 2;
+      stroke-dasharray: 6 8;
+      animation: flow-dash 4s linear infinite;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+  .rx__bubble {
+    padding: 0.95rem 1.05rem;
+    border-radius: 18px 18px 18px 5px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: var(--ink);
+    background: linear-gradient(140deg, rgba(33, 159, 232, 0.08), rgba(32, 205, 184, 0.1));
+    border: 1px solid rgba(33, 159, 232, 0.18);
+  }
+  .rx__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 0.7rem;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .rx__meta :global(svg) {
+    color: var(--teal-600);
+  }
+  .rx__reply {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-xs);
+  }
+  .rx__reply + .rx__reply {
+    margin-top: 0.55rem;
+  }
+  .rx__reply strong {
+    display: block;
+    font-size: 0.88rem;
+  }
+  .rx__reply small {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .rx__ava {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--navy-950);
+    background: linear-gradient(140deg, #bfe8f8, #a6eadf);
+  }
+</style>

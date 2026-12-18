@@ -1,0 +1,30 @@
+---
+/**
+ * Seasonal decoration: a few soft, rising points of winter light.
+ * Shown only while `site.seasonal` is live (html.seasonal) and never with
+ * reduced motion. Delete this component's usages to remove it entirely.
+ */
+interface Props {
+  count?: number;
+}
+const { count = 18 } = Astro.props;
+// Deterministic pseudo-random layout (same on every build, no runtime cost).
+const rand = (i: number, salt: number) => {
+  const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+const lights = Array.from({ length: count }, (_, i) => ({
+  left: (rand(i, 1) * 100).toFixed(1),
+  top: (20 + rand(i, 2) * 75).toFixed(1),
+  size: (2 + rand(i, 3) * 3).toFixed(1),
+  dur: (7 + rand(i, 4) * 7).toFixed(1),
+  delay: (-rand(i, 5) * 14).toFixed(1),
+  rise: (-30 - rand(i, 6) * 60).toFixed(0),
+  o: (0.35 + rand(i, 7) * 0.5).toFixed(2),
+}));
+---
+<div class="seasonal-lights" aria-hidden="true" data-anim>
+  {lights.map((l) => (
+    <i style={`left:${l.left}%;top:${l.top}%;--s:${l.size}px;--t:${l.dur}s;--delay:${l.delay}s;--rise:${l.rise}px;--o:${l.o}`}></i>
+  ))}
+</div>

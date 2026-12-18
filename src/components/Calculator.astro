@@ -1,0 +1,197 @@
+---
+/** "Cost of repetitive work" calculator. Uses only the visitor's own inputs. */
+import Icon from './Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { contactWithInterest } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { ui } = getContent(locale);
+const t = ui.calculator;
+const cfg = site.calculator;
+const d = cfg.defaults;
+const hours = d.people * d.hoursPerWeek * cfg.workingWeeksPerYear;
+const cost = hours * d.hourlyCost;
+const numberLocale = ui.meta.numberLocale;
+const fmt = (n: number) => Math.round(n).toLocaleString(numberLocale);
+---
+<div class="calc" data-calc data-locale={numberLocale} data-weeks={cfg.workingWeeksPerYear} data-currency={cfg.currencySymbol}>
+  <div class="calc__inputs">
+    <div class="calc__field">
+      <label for="calc-people">{t.people}</label>
+      <div class="calc__row">
+        <input id="calc-people" type="range" min="1" max="30" step="1" value={d.people} data-k="people" />
+        <output for="calc-people" data-o="people">{d.people}</output>
+      </div>
+    </div>
+    <div class="calc__field">
+      <label for="calc-hours">{t.hours}</label>
+      <div class="calc__row">
+        <input id="calc-hours" type="range" min="1" max="25" step="1" value={d.hoursPerWeek} data-k="hours" />
+        <output for="calc-hours" data-o="hours">{d.hoursPerWeek}</output>
+      </div>
+    </div>
+    <div class="calc__field">
+      <label for="calc-rate">{t.rate}</label>
+      <div class="calc__row">
+        <input id="calc-rate" type="range" min="3" max="60" step="1" value={d.hourlyCost} data-k="rate" />
+        <output for="calc-rate" data-o="rate">{cfg.currencySymbol}{d.hourlyCost}</output>
+      </div>
+    </div>
+  </div>
+  <div class="calc__result" aria-live="polite">
+    <div>
+      <span class="calc__big" data-r="hours">{fmt(hours)}</span>
+      <span class="calc__unit">{t.resultHours}</span>
+    </div>
+    <div>
+      <span class="calc__big calc__big--grad" data-r="cost">{cfg.currencySymbol}{fmt(cost)}</span>
+      <span class="calc__unit">{t.resultCost}</span>
+    </div>
+    <p class="calc__note">{t.note.replace('{weeks}', String(cfg.workingWeeksPerYear))}</p>
+    <a href={localizePath(contactWithInterest('workflow-automation'), locale)} class="btn btn--primary calc__cta">{t.cta}<Icon name="arrow" /></a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-calc]').forEach((root) => {
+    const weeks = Number(root.dataset.weeks) || 48;
+    const cur = root.dataset.currency ?? '';
+    const get = (k: string) => Number(root.querySelector<HTMLInputElement>(`[data-k="${k}"]`)?.value ?? 0);
+    const set = (sel: string, v: string) => {
+      const el = root.querySelector(sel);
+      if (el) el.textContent = v;
+    };
+    const fmt = (n: number) => Math.round(n).toLocaleString(root.dataset.locale || 'en-US');
+    const update = () => {
+      const people = get('people');
+      const hours = get('hours');
+      const rate = get('rate');
+      const total = people * hours * weeks;
+      set('[data-o="people"]', String(people));
+      set('[data-o="hours"]', String(hours));
+      set('[data-o="rate"]', cur + rate);
+      set('[data-r="hours"]', fmt(total));
+      set('[data-r="cost"]', cur + fmt(total * rate));
+      root.querySelectorAll<HTMLInputElement>('input[type=range]').forEach((r) => {
+        const pct = ((Number(r.value) - Number(r.min)) / (Number(r.max) - Number(r.min))) * 100;
+        r.style.setProperty('--p', pct + '%');
+      });
+    };
+    root.addEventListener('input', update);
+    update();
+  });
+</script>
+
+<style>
+  .calc {
+    display: grid;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--white);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 900px) {
+    .calc {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+  .calc__inputs {
+    display: grid;
+    gap: 1.75rem;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+  }
+  .calc__field label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.97rem;
+    margin-bottom: 0.6rem;
+  }
+  .calc__row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .calc__row output {
+    min-width: 3.6rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 10px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  input[type='range'] {
+    --p: 50%;
+    flex: 1;
+    appearance: none;
+    -webkit-appearance: none;
+    height: 6px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--blue-500), var(--teal-400)) 0 / var(--p) 100% no-repeat, var(--pale-2);
+    cursor: pointer;
+  }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--blue-500);
+    box-shadow: 0 2px 8px rgba(16, 34, 64, 0.25);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--blue-500);
+  }
+  .calc__result {
+    display: grid;
+    align-content: center;
+    gap: 1.4rem;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    color: var(--d-text);
+    background:
+      radial-gradient(90% 90% at 100% 0%, rgba(54, 200, 239, 0.2), transparent 60%),
+      linear-gradient(160deg, var(--navy-800), var(--navy-900));
+  }
+  .calc__big {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.4rem, 5vw, 3.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .calc__big--grad {
+    background: var(--grad-text-dark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .calc__unit {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--d-muted);
+    font-size: 0.95rem;
+  }
+  .calc__note {
+    font-size: 0.82rem;
+    color: var(--d-muted);
+    padding-top: 1rem;
+    border-top: 1px solid var(--d-line);
+  }
+  .calc__cta {
+    justify-self: start;
+    white-space: normal;
+    text-align: left;
+  }
+</style>

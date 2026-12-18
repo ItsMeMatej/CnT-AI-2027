@@ -1,0 +1,265 @@
+---
+/**
+ * "Our promise": 48-hour standard implementation, see-it-before-you-pay,
+ * and the money-back guarantee. Driven by src/config/site.ts → promises.
+ * Money-back TERMS are only listed once `termsPublished` is true.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Compact = single row of three, without the demo steps (used on service pages). */
+  compact?: boolean;
+  /** Show the fast-implementation card (only for services where it applies). */
+  showFast?: boolean;
+}
+const { locale, compact = false, showFast = true } = Astro.props;
+const { pages } = getContent(locale);
+const p = pages.promises;
+const cfg = site.promises;
+const h = String(cfg.fastImplementation.hours);
+const fill = (s: string) => s.replaceAll('{hours}', h);
+const mb = cfg.moneyBack;
+---
+<div class:list={['pr', { 'pr--compact': compact }]}>
+  {cfg.demoBeforePayment.enabled && (
+    <article class="pr__hero ring-grad" data-reveal>
+      <div class="pr__hero-copy">
+        <p class="tag"><Icon name="eye" size={15} />{p.demo.label}</p>
+        <h3 class="pr__hero-title">{p.demo.title}</h3>
+        <p class="pr__hero-text">{p.demo.text}</p>
+      </div>
+      {!compact && (
+        <ol class="pr__steps" role="list">
+          {p.demo.steps.map((s, i) => (
+            <li class:list={['pr__step', { 'pr__step--pay': i === 4, 'pr__step--free': i === 5 }]} style={`--d:${i}`}>
+              <span class="pr__dot" aria-hidden="true">{i < 4 ? i + 1 : i === 4 ? <Icon name="check" size={14} /> : <Icon name="x" size={14} />}</span>
+              {s}
+            </li>
+          ))}
+        </ol>
+      )}
+    </article>
+  )}
+
+  <div class="pr__pair">
+    {cfg.fastImplementation.enabled && showFast && (
+      <article class="pr__card card card--hover" data-reveal style="--d:1">
+        <div class="pr__icon"><Icon name="hourglass" /></div>
+        <p class="pr__label">{fill(p.fast.label)}</p>
+        <h3 class="h4">{fill(p.fast.title)}</h3>
+        <p>{fill(p.fast.text)}</p>
+        <p class="pr__fine">{p.fast.fine}</p>
+      </article>
+    )}
+    {mb.enabled && (
+      <article class="pr__card card card--hover" data-reveal style="--d:2">
+        <div class="pr__icon"><Icon name="shield" /></div>
+        <p class="pr__label">{p.moneyBack.label}</p>
+        <h3 class="h4">{p.moneyBack.title}</h3>
+        <p>{p.moneyBack.text}</p>
+        {mb.termsPublished && mb.conditions.length > 0 ? (
+          <div class="pr__terms">
+            <p class="pr__fine">{p.moneyBack.conditionsLabel}</p>
+            <ul class="checklist">{mb.conditions.map((c) => <li>{c}</li>)}</ul>
+            {mb.termsUrl && <a class="text-link" href={mb.termsUrl}>{p.moneyBack.termsLink}</a>}
+          </div>
+        ) : (
+          <p class="pr__fine">{p.moneyBack.termsPending}</p>
+        )}
+      </article>
+    )}
+  </div>
+
+  {!compact && (
+    <div class="pr__notes" data-reveal>
+      <p><Icon name="check" size={16} />{p.difference}</p>
+      <p><Icon name="x" size={16} />{p.never}</p>
+    </div>
+  )}
+</div>
+
+<style>
+  .pr {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .pr {
+      grid-template-columns: 1.25fr 1fr;
+      align-items: stretch;
+    }
+    .pr__notes {
+      grid-column: 1 / -1;
+    }
+    .pr--compact {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Hero card: see it before you pay */
+  .pr__hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    color: var(--d-text);
+    background:
+      radial-gradient(70% 60% at 100% 0%, rgba(54, 200, 239, 0.24), transparent 65%),
+      radial-gradient(60% 60% at 0% 100%, rgba(32, 205, 184, 0.14), transparent 70%),
+      linear-gradient(165deg, #183252, #111c32 65%);
+    box-shadow: 0 30px 60px -30px rgba(17, 28, 50, 0.65);
+  }
+  .pr__hero::before {
+    content: '';
+    position: absolute;
+    width: 520px;
+    height: 520px;
+    right: -240px;
+    top: -260px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 40px, rgba(54, 200, 239, 0.08) 40px 41px);
+    pointer-events: none;
+  }
+  .pr__hero .tag {
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.1);
+    border-color: rgba(54, 200, 239, 0.28);
+  }
+  .pr__hero-title {
+    margin-top: 1.1rem;
+    font-size: clamp(1.7rem, 3vw, 2.4rem);
+    letter-spacing: -0.035em;
+    max-width: 16ch;
+  }
+  .pr__hero-text {
+    margin-top: 1rem;
+    color: var(--d-muted);
+    max-width: 54ch;
+  }
+  .pr__steps {
+    position: relative;
+    list-style: none;
+    padding: 0;
+    margin: 1.75rem 0 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  @media (min-width: 640px) {
+    .pr__steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .pr__step {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(140, 190, 235, 0.14);
+  }
+  .pr__dot {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.1);
+    border: 1px solid rgba(54, 200, 239, 0.3);
+  }
+  .pr__step--pay {
+    background: linear-gradient(120deg, rgba(54, 200, 239, 0.2), rgba(32, 205, 184, 0.16));
+    border-color: rgba(54, 200, 239, 0.45);
+  }
+  .pr__step--pay .pr__dot {
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    border-color: transparent;
+  }
+  .pr__step--free .pr__dot {
+    color: #ffb4ae;
+    background: rgba(255, 120, 110, 0.08);
+    border-color: rgba(255, 140, 130, 0.3);
+  }
+
+  .pr__pair {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .pr--compact .pr__pair {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+  .pr__icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    box-shadow: 0 10px 24px -10px rgba(54, 200, 239, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .pr__label {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+  }
+  .pr__card h3 {
+    margin-top: 0.5rem;
+  }
+  .pr__card > p:not(.pr__label):not(.pr__fine) {
+    margin-top: 0.6rem;
+    color: var(--ink-2);
+  }
+  .pr__fine {
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .pr__terms .checklist {
+    margin-top: 0.6rem;
+    font-size: 0.92rem;
+  }
+  .pr__notes {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.1rem 1.3rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px dashed var(--line-strong);
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  @media (min-width: 900px) {
+    .pr__notes {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pr__notes p {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .pr__notes :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--teal-600);
+  }
+  .pr__notes p:last-child :global(svg) {
+    color: #b3362f;
+  }
+</style>

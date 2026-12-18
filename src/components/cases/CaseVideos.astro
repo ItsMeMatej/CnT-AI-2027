@@ -1,0 +1,123 @@
+---
+/**
+ * Video gallery for a case study. Self-hosted files (public/videos/case-studies/),
+ * YouTube or Vimeo. Click-to-play: nothing loads until the visitor presses play.
+ * Missing or unreviewed videos render nothing on the live site.
+ */
+import { getImage } from 'astro:assets';
+import VideoEmbed from '../proof/VideoEmbed.astro';
+import Icon from '../Icon.astro';
+import type { Video } from '../../content/proof';
+import { getCase, type CaseId } from '../../content/case-studies';
+import { videoState, findImage, slotState } from '../../lib/case-media';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  caseId: CaseId;
+  locale: Locale;
+}
+const { caseId, locale } = Astro.props;
+const cs = getCase(caseId);
+const { caseStudies } = getContent(locale);
+const copy = caseStudies.items[caseId];
+const u = caseStudies.ui;
+
+const items = await Promise.all(
+  (cs.videos ?? []).map(async (v) => {
+    const state = videoState(v);
+    const posterSlot = v.poster ? cs.media[v.poster] : undefined;
+    const posterImg = posterSlot && slotState(posterSlot) !== 'hidden' ? findImage(posterSlot.file) : undefined;
+    const poster = posterImg ? (await getImage({ src: posterImg, width: 720, format: 'webp' })).src : undefined;
+    const video: Video | undefined = v.youtube
+      ? { kind: 'youtube', id: v.youtube, poster }
+      : v.vimeo
+        ? { kind: 'vimeo', id: v.vimeo, poster }
+        : v.file
+          ? { kind: 'file', src: `/videos/case-studies/${v.file}`, poster }
+          : undefined;
+    return { v, state, video, title: copy.videos?.[v.id]?.title ?? copy.title };
+  }),
+);
+const visible = items.filter((i) => i.state !== 'hidden');
+---
+{visible.length > 0 && (
+  <ul role="list" class="cvid" data-stagger>
+    {visible.map(({ v, state, video, title }) => (
+      <li class="cvid__item" style={`--ratio:${v.ratio}`}>
+        {state === 'placeholder' || !video ? (
+          <div class="cvid__ph" role="img" aria-label={`${u.slot.video}: ${title}`}>
+            <span class="cvid__play" aria-hidden="true"><Icon name="play" size={22} /></span>
+            <strong>{u.slot.video}</strong>
+            <code>public/videos/case-studies/{v.file}</code>
+          </div>
+        ) : (
+          <VideoEmbed video={video} title={title} playLabel={u.playVideo} />
+        )}
+        {state === 'review' && <span class="cvid__review">{u.slot.review}</span>}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style>
+  .cvid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cvid__item {
+    position: relative;
+    max-width: 360px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .cvid__item :global(.video) {
+    aspect-ratio: var(--ratio);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .cvid__ph {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    aspect-ratio: var(--ratio);
+    padding: 1rem;
+    text-align: center;
+    border-radius: var(--radius-lg);
+    border: 2px dashed rgba(127, 224, 247, 0.3);
+    background: linear-gradient(180deg, #13223c, #0b1426);
+    color: var(--d-text);
+  }
+  .cvid__ph code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--cyan-300);
+    overflow-wrap: anywhere;
+  }
+  .cvid__play {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .cvid__review {
+    position: absolute;
+    left: 0.6rem;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    background: #c2410c;
+  }
+</style>

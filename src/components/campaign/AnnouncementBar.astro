@@ -1,0 +1,186 @@
+---
+/**
+ * Slim announcement bar for the live campaign (src/config/site.ts → campaign).
+ * Rendered only while the campaign is live at build time; the inline script in
+ * BaseLayout also hides it in the browser once the deadline passes, and remembers
+ * if the visitor dismissed it (for the browser session).
+ */
+import Icon from '../Icon.astro';
+import { getContent, localizePath, type Locale } from '../../i18n';
+import { contactWithOffer } from '../../i18n/routes';
+import { site } from '../../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pages } = getContent(locale);
+const p = pages.campaign;
+const href = localizePath(contactWithOffer(site.campaign.service, site.campaign.id), locale);
+---
+<div class="promo-bar campaign-only" data-promo-bar data-campaign-id={site.campaign.id} role="region" aria-label={p.barLabel}>
+  <div class="container promo-bar__inner">
+    <span class="promo-bar__badge"><Icon name="gift" size={14} />{p.badge}</span>
+    <p class="promo-bar__text">
+      <span class="promo-bar__long">{p.barText.replace('{date}', p.deadline)}</span>
+      <span class="promo-bar__short">{p.barShort.replace('{date}', p.deadline)}</span>
+    </p>
+    <a href={href} class="promo-bar__link"><span class="promo-bar__cta">{p.barCta}</span><Icon name="arrow" size={14} /></a>
+    <button type="button" class="promo-bar__close" data-promo-dismiss aria-label={p.dismiss}>
+      <Icon name="close" size={16} />
+    </button>
+  </div>
+</div>
+
+<script>
+  document.querySelector('[data-promo-dismiss]')?.addEventListener('click', () => {
+    const bar = document.querySelector<HTMLElement>('[data-promo-bar]');
+    try {
+      sessionStorage.setItem(`promo-dismissed-${bar?.dataset.campaignId}`, '1');
+    } catch {
+      /* storage unavailable: dismiss for this page only */
+    }
+    document.documentElement.classList.remove('has-promo');
+  });
+</script>
+
+<style>
+  .promo-bar {
+    position: relative;
+    height: var(--promo-h);
+    overflow: hidden;
+    color: var(--d-text);
+    font-size: 0.875rem;
+    background:
+      radial-gradient(60% 200% at 50% 0%, rgba(54, 200, 239, 0.22), transparent 70%),
+      linear-gradient(90deg, #0f2542, #12345a 50%, #0f2542);
+    border-bottom: 1px solid rgba(54, 200, 239, 0.22);
+  }
+  :global(html:not(.has-promo)) .promo-bar {
+    display: none;
+  }
+  /* A slow light sweep — the only "festive" motion in the bar. */
+  .promo-bar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(127, 224, 247, 0.14) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer 9s linear infinite;
+    pointer-events: none;
+  }
+  .promo-bar__inner {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+  }
+  .promo-bar__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    flex: none;
+  }
+  .promo-bar__text {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #d3e3f3;
+  }
+  .promo-bar__short {
+    display: none;
+  }
+  .promo-bar__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--cyan-300);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .promo-bar__link:hover {
+    color: var(--white);
+  }
+  .promo-bar__link :global(svg) {
+    transition: transform 0.25s var(--ease);
+  }
+  .promo-bar__link:hover :global(svg) {
+    transform: translateX(3px);
+  }
+  .promo-bar__close {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--d-muted);
+    cursor: pointer;
+  }
+  .promo-bar__close:hover {
+    color: var(--white);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  @media (max-width: 900px) {
+    .promo-bar__long {
+      display: none;
+    }
+    .promo-bar__short {
+      display: inline;
+    }
+    .promo-bar__inner {
+      justify-content: flex-start;
+      padding-right: calc(var(--gutter) + 34px);
+      gap: 0.6rem;
+    }
+  }
+  @media (max-width: 520px) {
+    .promo-bar__badge {
+      display: none;
+    }
+    .promo-bar {
+      font-size: 0.78rem;
+    }
+    .promo-bar__inner {
+      gap: 0.4rem;
+    }
+    /* keep the full deadline visible; the arrow alone carries the link (label stays for screen readers) */
+    .promo-bar__cta {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .promo-bar__link {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(54, 200, 239, 0.15);
+    }
+  }
+</style>

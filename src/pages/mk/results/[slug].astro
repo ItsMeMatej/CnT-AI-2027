@@ -1,0 +1,10 @@
+---
+import CaseStudyView from '../../../views/CaseStudyView.astro';
+import { publishedCaseStudies, type CaseStudyData } from '../../../content/case-studies';
+
+export function getStaticPaths() {
+  return publishedCaseStudies().map((cs) => ({ params: { slug: cs.slug }, props: { cs } }));
+}
+const { cs } = Astro.props as { cs: CaseStudyData };
+---
+<CaseStudyView locale="mk" cs={cs} />

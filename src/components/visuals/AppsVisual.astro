@@ -1,0 +1,65 @@
+---
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+interface Props {
+  locale?: Locale;
+}
+const t = getContent(Astro.props.locale ?? defaultLocale).visuals.apps;
+const files = t.files;
+const rows = t.rows;
+const menuIcons = ['layers', 'calendar', 'users', 'star'] as const;
+---
+<div class="av">
+  <div class="av__before">
+    <span class="av__tag">{t.before}</span>
+    <ul role="list">
+      {files.map((f, i) => <li style={`--r:${(i % 2 ? 1 : -1) * (0.6 + i * 0.5)}deg`}><Icon name="grid" size={16} />{f}</li>)}
+    </ul>
+    <p class="av__chat">{t.question}</p>
+  </div>
+  <div class="av__arrow" aria-hidden="true"><Icon name="arrow" size={26} /></div>
+  <div class="av__app">
+    <div class="av__side" aria-hidden="true">
+      <span class="av__brand"></span>
+      {t.menu.map((m, i) => <span class:list={['av__item', { 'av__item--on': i === 0 }]}><Icon name={menuIcons[i]} size={16} />{m}</span>)}
+    </div>
+    <div class="av__main">
+      <div class="av__top"><strong>{t.title}</strong><span class="av__new">{t.newItem}</span></div>
+      <ul role="list" class="av__rows">
+        {rows.map((r) => <li><span>{r.t}</span><em class={`s-${r.c}`}>{r.s}</em></li>)}
+      </ul>
+      <p class="av__sync"><Icon name="refresh" size={14} /> {t.sync}</p>
+    </div>
+  </div>
+</div>
+<style>
+  .av { display: grid; gap: 1.25rem; align-items: center; }
+  @media (min-width: 900px) { .av { grid-template-columns: 0.9fr auto 1.3fr; } }
+  .av__before { position: relative; padding: 1.5rem; border-radius: 22px; background: var(--white); border: 1.5px dashed var(--line-strong); }
+  .av__tag { display: inline-block; margin-bottom: 1rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: var(--pale-2); color: var(--muted); }
+  .av__before ul { display: grid; gap: 0.55rem; margin: 0; }
+  .av__before li { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem 0.8rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600; font-family: var(--font-mono); background: #f0f7ee; border: 1px solid #cfe3c9; color: #2f5d26; transform: rotate(var(--r)); overflow-wrap: anywhere; }
+  .av__before li :global(svg) { flex: none; }
+  .av__chat { margin-top: 1rem; display: inline-block; padding: 0.55rem 0.9rem; border-radius: 16px 16px 16px 4px; background: #e7f7ee; font-size: 0.85rem; font-style: italic; color: #2c5b3a; }
+  .av__arrow { justify-self: center; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; color: var(--navy-950); background: var(--grad-btn); box-shadow: 0 10px 30px -10px rgba(54, 200, 239, 0.8); }
+  @media (max-width: 899px) { .av__arrow { transform: rotate(90deg); } }
+  .av__app { display: grid; grid-template-columns: 140px 1fr; border-radius: 22px; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+  .av__side { display: grid; align-content: start; gap: 0.25rem; padding: 1rem 0.7rem; color: var(--d-muted); background: var(--navy-900); }
+  .av__brand { width: 26px; height: 26px; margin: 0 0 1rem 0.4rem; border-radius: 50%; background: var(--grad); }
+  .av__item { display: flex; align-items: center; gap: 0.5rem; padding: 0.55rem 0.6rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; }
+  .av__item--on { color: var(--white); background: rgba(54, 200, 239, 0.14); }
+  .av__item--on :global(svg) { color: var(--cyan-400); }
+  .av__main { padding: 1.1rem 1.2rem; min-width: 0; }
+  .av__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+  .av__top strong { font-family: var(--font-display); font-size: 1.1rem; }
+  .av__new { padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; color: var(--white); background: var(--navy-850); }
+  .av__rows { display: grid; gap: 0.4rem; margin: 0; }
+  .av__rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 12px; background: var(--pale); font-size: 0.86rem; font-weight: 550; }
+  .av__rows em { flex: none; font-style: normal; font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; }
+  .s-ok { background: rgba(32, 205, 184, 0.16); color: #0b6e63; }
+  .s-info { background: rgba(33, 159, 232, 0.14); color: var(--blue-700); }
+  .s-wait { background: #fff3e2; color: #8a4b12; }
+  .av__sync { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.9rem; font-size: 0.78rem; color: var(--muted); }
+  .av__sync :global(svg) { color: var(--teal-600); }
+  @media (max-width: 520px) { .av__app { grid-template-columns: 1fr; } .av__side { display: none; } }
+</style>

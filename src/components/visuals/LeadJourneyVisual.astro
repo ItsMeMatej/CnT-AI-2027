@@ -1,0 +1,272 @@
+---
+/**
+ * Lead journey: website visit → AI chatbot answers → details captured & qualified →
+ * qualified enquiry to the team → automated follow-up. Illustrative conversation;
+ * the steps animate in sequence (and simply show all at once with reduced motion).
+ */
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+
+interface Props {
+  locale?: Locale;
+  steps?: { title: string; text: string }[];
+}
+const { locale = defaultLocale } = Astro.props;
+const { home, visuals, ui } = getContent(locale);
+const steps = Astro.props.steps ?? home.leads.journey;
+const v = visuals.lead;
+const icons = ['browser', 'chat', 'filter', 'inbox', 'send'] as const;
+const note = ui.common.illustrative;
+---
+<div class="lj" data-anim>
+  <!-- chat window -->
+  <figure class="lj__fig">
+  <div class="lj__chat" aria-hidden="true">
+    <div class="lj__bar">
+      <span class="lj__avatar"><Icon name="sparkle" size={16} /></span>
+      <span>
+        <strong>{v.assistant}</strong>
+        <small><i></i>{v.status}</small>
+      </span>
+      <span class="lj__time">{v.time}</span>
+    </div>
+    <div class="lj__msgs">
+      {v.messages.map((m, i) => <p class={`lj__m lj__m--${m.from}`} style={`--s:${i}`}>{m.text}</p>)}
+    </div>
+    <div class="lj__lead" style={`--s:${v.messages.length}`}>
+      <span class="lj__lead-icon"><Icon name="check" size={16} /></span>
+      <span>
+        <strong>{v.leadTitle}</strong>
+        <small>{v.leadMeta}</small>
+      </span>
+    </div>
+  </div>
+  <figcaption class="viz-note">{note}</figcaption>
+  </figure>
+
+  <!-- journey -->
+  <ol class="lj__steps" role="list">
+    {steps.map((s, i) => (
+      <li class="lj__step" data-reveal style={`--d:${i}`}>
+        <span class="lj__icon"><Icon name={icons[i]} size={20} /></span>
+        <span>
+          <span class="lj__k">{String(i + 1).padStart(2, '0')}</span>
+          <strong>{s.title}</strong>
+          <span class="lj__t">{s.text}</span>
+        </span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .lj {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .lj {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .lj__fig {
+    margin: 0;
+  }
+  .viz-note {
+    margin-top: 0.75rem;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .lj__chat {
+    position: relative;
+    max-width: 440px;
+    width: 100%;
+    margin-inline: auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow-lg);
+  }
+  .lj__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.9rem 1.1rem;
+    color: var(--d-text);
+    background: linear-gradient(120deg, #142844, #111c32);
+  }
+  .lj__bar strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+  }
+  .lj__bar small {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.74rem;
+    color: var(--d-muted);
+  }
+  .lj__bar small i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal-400);
+    box-shadow: 0 0 8px var(--teal-400);
+  }
+  .lj__avatar {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .lj__time {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--d-muted);
+  }
+  .lj__msgs {
+    display: grid;
+    gap: 0.55rem;
+    padding: 1.1rem;
+    min-height: 290px;
+    align-content: start;
+    background:
+      radial-gradient(60% 50% at 100% 0%, rgba(54, 200, 239, 0.07), transparent 70%),
+      #f8fbfe;
+  }
+  .lj__m {
+    max-width: 82%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 16px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+    opacity: 0;
+    animation: lj-msg 14s var(--ease) infinite;
+    animation-delay: calc(var(--s) * 1.6s);
+  }
+  .lj__m--in {
+    justify-self: end;
+    color: #fff;
+    background: linear-gradient(135deg, #1b3a63, #142844);
+    border-bottom-right-radius: 5px;
+  }
+  .lj__m--out {
+    justify-self: start;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 5px;
+    box-shadow: var(--shadow-xs);
+  }
+  .lj__lead {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0 1.1rem 1.1rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 14px;
+    background: linear-gradient(120deg, rgba(54, 200, 239, 0.12), rgba(32, 205, 184, 0.12));
+    border: 1px solid rgba(32, 205, 184, 0.35);
+    opacity: 0;
+    animation: lj-msg 14s var(--ease) infinite;
+    animation-delay: calc(var(--s) * 1.6s);
+  }
+  .lj__lead strong {
+    display: block;
+    font-size: 0.85rem;
+    font-family: var(--font-display);
+  }
+  .lj__lead small {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .lj__lead-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--grad);
+  }
+  @keyframes lj-msg {
+    0% { opacity: 0; transform: translateY(8px); }
+    4%, 86% { opacity: 1; transform: none; }
+    94%, 100% { opacity: 0; transform: none; }
+  }
+
+  .lj__steps {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .lj__steps::before {
+    content: '';
+    position: absolute;
+    left: 25px;
+    top: 30px;
+    bottom: 30px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--blue-500), var(--cyan-400), var(--teal-400));
+    opacity: 0.35;
+  }
+  .lj__step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 1rem;
+    align-items: start;
+    padding: 0.9rem 1rem 0.9rem 0;
+  }
+  .lj__icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    color: var(--blue-700);
+    background: #fff;
+    border: 1px solid rgba(33, 159, 232, 0.2);
+    box-shadow: var(--inner-hi), var(--shadow-sm);
+  }
+  .lj__k {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--blue-700);
+    letter-spacing: 0.08em;
+  }
+  .lj__step strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .lj__t {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lj__m,
+    .lj__lead {
+      opacity: 1;
+      animation: none;
+    }
+  }
+</style>

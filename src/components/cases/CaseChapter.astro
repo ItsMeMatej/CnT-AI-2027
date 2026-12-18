@@ -1,0 +1,167 @@
+---
+/** A case study summarised on the Results page: problem, what we built, the result — linking to the full story. */
+import Icon from '../Icon.astro';
+import CaseImage from './CaseImage.astro';
+import CaseQuote from './CaseQuote.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import { realSlots } from '../../lib/case-media';
+import { caseHref } from '../../lib/case-copy';
+import type { CaseStudyData } from '../../content/case-studies';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  cs: CaseStudyData;
+  locale: Locale;
+  index: number;
+  flip?: boolean;
+  dark?: boolean;
+}
+const { cs, locale, index, flip = false, dark = false } = Astro.props;
+const { caseStudies } = getContent(locale);
+const copy = caseStudies.items[cs.id];
+const u = caseStudies.ui;
+const href = caseHref(cs.id, locale);
+/** Only a real, reviewed (or dev-review) image is used as the cover — never a placeholder. */
+const cover = realSlots(cs.id, Object.keys(cs.media).filter((k) => k !== 'before' && k !== 'old'))[0];
+const excerpt = copy.deliverables.find((d) => d.quote)?.quote;
+---
+<article class:list={['ch', { 'ch--flip': flip, 'ch--dark dark': dark }]} id={cs.slug} aria-labelledby={`${cs.slug}-title`}>
+  <div class="ch__text" data-reveal>
+    <p class="ch__meta"><span class="ch__n mono">{String(index).padStart(2, '0')}</span>{copy.identity}</p>
+    <h3 class="h3" id={`${cs.slug}-title`}><a href={href}>{copy.cardTitle}</a></h3>
+    <p class="ch__problem"><strong>{u.problem}.</strong> {copy.problem.text}</p>
+    <div>
+      <p class="ch__label">{u.built}</p>
+      <ul role="list" class="checklist">{copy.deliverables.map((d) => <li>{d.title}</li>)}</ul>
+    </div>
+    <a class:list={['btn', dark ? 'btn--primary' : 'btn--dark']} href={href}>{u.readFull}<Icon name="arrow" /></a>
+  </div>
+  <div class="ch__panel" data-reveal>
+    {cover && <CaseImage caseId={cs.id} slot={cover} locale={locale} caption={false} sizes="(min-width: 1100px) 560px, 92vw" />}
+    <div class="ch__result">
+      {copy.comparison ? (
+        <BeforeAfter caseId={cs.id} locale={locale} tone={dark ? 'dark' : 'light'} size="md" />
+      ) : (
+        <p class="ch__headline"><strong>{copy.headline.value}</strong><span>{copy.headline.label}</span></p>
+      )}
+    </div>
+    {excerpt && <CaseQuote caseId={cs.id} excerpt={excerpt} locale={locale} tone={dark ? 'dark' : 'light'} />}
+  </div>
+</article>
+
+<style>
+  .ch {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: center;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border-radius: var(--radius-xl);
+    background: var(--white);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    scroll-margin-top: calc(var(--header-offset) + 1.5rem);
+  }
+  .ch--dark {
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgba(33, 159, 232, 0.25), transparent 60%),
+      linear-gradient(160deg, #142844, #111c32 60%, #0b1426);
+    border-color: rgba(120, 190, 240, 0.16);
+    box-shadow: 0 40px 80px -40px rgba(17, 28, 50, 0.7);
+  }
+  @media (min-width: 1000px) {
+    .ch {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .ch--flip .ch__text {
+      order: 2;
+    }
+  }
+  .ch__text {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+  .ch__meta {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .ch__n {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    color: var(--blue-700);
+    background: rgba(33, 159, 232, 0.1);
+  }
+  .ch--dark .ch__n {
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.12);
+  }
+  .ch h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ch h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .ch__problem {
+    color: var(--ink-2);
+  }
+  .ch__label {
+    margin-bottom: 0.6rem;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal-600);
+  }
+  .ch--dark .ch__label {
+    color: var(--cyan-300);
+  }
+  .ch .btn {
+    margin-top: 0.4rem;
+  }
+  .ch__panel {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .ch__result {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border-radius: var(--radius-lg);
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  .ch--dark .ch__result {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--d-line);
+  }
+  .ch__headline {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .ch__headline strong {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .ch__headline span {
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+</style>

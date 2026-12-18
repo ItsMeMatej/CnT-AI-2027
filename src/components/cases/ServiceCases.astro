@@ -1,0 +1,138 @@
+---
+/** "Client work" on a service page: the real case studies that used this service, with the owner's own words. */
+import Icon from '../Icon.astro';
+import SectionHead from '../SectionHead.astro';
+import CaseQuote from './CaseQuote.astro';
+import { caseQuote, caseHref } from '../../lib/case-copy';
+import { casesForService } from '../../content/case-studies';
+import type { ServiceSlug } from '../../i18n/routes';
+import { getContent, type Locale } from '../../i18n';
+
+interface Props {
+  service: ServiceSlug;
+  locale: Locale;
+}
+const { service, locale } = Astro.props;
+const { caseStudies } = getContent(locale);
+const u = caseStudies.ui;
+/** Which testimonial excerpt belongs to which service. */
+const excerptFor: Partial<Record<ServiceSlug, string>> = {
+  'ai-chatbots': 'chatbot',
+  websites: 'website',
+  'custom-apps': 'dashboard',
+  'review-automation': 'reviews',
+};
+const cases = casesForService(service).map((cs) => {
+  const key = excerptFor[service];
+  const excerpt = key && cs.testimonial.excerpts[key] ? key : undefined;
+  return { cs, copy: caseStudies.items[cs.id], excerpt, full: excerpt ? undefined : caseQuote(cs.id, locale) };
+});
+---
+{cases.length > 0 && (
+  <section class="section section--pale" aria-labelledby="client-work-title">
+    <div class="container">
+      <SectionHead eyebrow={u.serviceEyebrow} title={u.serviceTitle} id="client-work-title" />
+      <div class:list={['scases', { 'scases--1': cases.length === 1 }]}>
+        {cases.map(({ cs, copy, excerpt, full }) => (
+          <article class="scase card" data-reveal>
+            <p class="scase__who"><Icon name="pin" size={15} />{copy.identity}</p>
+            <h3 class="h4"><a href={caseHref(cs.id, locale)}>{copy.cardTitle}</a></h3>
+            <p class="scase__headline"><strong>{copy.headline.value}</strong><span>{copy.headline.label}</span></p>
+            {excerpt && <CaseQuote caseId={cs.id} excerpt={excerpt} locale={locale} />}
+            {full && (
+              <figure class="scase__quote">
+                <blockquote lang={full.translated ? locale : 'en'}><p>“{full.text}”</p></blockquote>
+                <figcaption>— {full.attribution}{full.translated && <span> · {u.translated}</span>}</figcaption>
+              </figure>
+            )}
+            <a class="link-arrow" href={caseHref(cs.id, locale)}>{u.readFull}<Icon name="arrow" /></a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .scases {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 900px) {
+    .scases {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .scases--1 {
+      grid-template-columns: minmax(0, 760px);
+    }
+  }
+  @media (min-width: 1200px) {
+    .scases:not(.scases--1):has(> :nth-child(3)) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .scase {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .scase__who {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .scase__who :global(svg) {
+    color: var(--blue-600);
+  }
+  .scase h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .scase h3 a:hover {
+    text-decoration: underline;
+  }
+  .scase__headline {
+    display: grid;
+    gap: 0.15rem;
+  }
+  .scase__headline strong {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .scase__headline span {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .scase__quote {
+    margin: 0;
+    padding-left: 1rem;
+    border-left: 3px solid var(--cyan-400);
+  }
+  .scase__quote blockquote {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+  .scase__quote figcaption {
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .scase .link-arrow {
+    margin-top: auto;
+  }
+</style>

@@ -1,0 +1,38 @@
+---
+/**
+ * The official CnT AI mark (unaltered, only resized — see scripts/prepare-logo.mjs)
+ * with the company name set alongside it.
+ */
+interface Props {
+  size?: number;
+  showName?: boolean;
+  class?: string;
+}
+const { size = 36, showName = true, class: cls } = Astro.props;
+const src = size <= 48 ? '/brand/cnt-ai-mark-128.webp' : size <= 96 ? '/brand/cnt-ai-mark-256.webp' : '/brand/cnt-ai-mark-512.webp';
+---
+<span class:list={['logo', cls]}>
+  <img src={src} width={size} height={size} alt={showName ? '' : 'CnT AI'} decoding="async" />
+  {showName && <span class="logo__name">CnT<span> AI</span></span>}
+</span>
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .logo img {
+    flex: none;
+  }
+  .logo__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.28rem;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .logo__name span {
+    font-weight: 600;
+    opacity: 0.75;
+  }
+</style>

@@ -1,0 +1,46 @@
+---
+/**
+ * All five complete owner testimonials, in a varied layout (no carousel, nothing hidden):
+ * a dark feature, a two-column pair, and a wide block with figures.
+ */
+import Testimonial from './Testimonial.astro';
+import type { Locale } from '../../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+---
+<div class="wall">
+  <Testimonial caseId="powerhouse-gym" locale={locale} variant="feature" />
+  <div class="wall__pair">
+    <Testimonial caseId="real-estate-operations" locale={locale} />
+    <div class="wall__stack">
+      <Testimonial caseId="car-dealership-video" locale={locale} />
+      <Testimonial caseId="real-estate-website" locale={locale} />
+    </div>
+  </div>
+  <Testimonial caseId="renasanz-salon" locale={locale} variant="wide" />
+</div>
+
+<style>
+  .wall {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+  .wall__pair,
+  .wall__stack {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.75rem);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .wall__pair {
+      grid-template-columns: 1fr 1fr;
+      align-items: stretch;
+    }
+    .wall__pair > :global(.tm) {
+      align-items: start;
+    }
+  }
+</style>

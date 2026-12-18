@@ -1,0 +1,612 @@
+---
+/**
+ * One case study, in full: problem → why it mattered → what we built (each deliverable
+ * next to its images and the owner's own words) → how it works → results → the complete
+ * testimonial. Generated for every case in src/content/case-studies.ts.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import CaseImage from '../components/cases/CaseImage.astro';
+import CaseQuote from '../components/cases/CaseQuote.astro';
+import CaseVideos from '../components/cases/CaseVideos.astro';
+import BeforeAfter from '../components/cases/BeforeAfter.astro';
+import Testimonial from '../components/cases/Testimonial.astro';
+import { visibleSlots, realSlots } from '../lib/case-media';
+import { caseHref, neighbours } from '../lib/case-copy';
+import type { CaseStudyData } from '../content/case-studies';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes, contactWithInterest } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  cs: CaseStudyData;
+}
+const { locale, cs } = Astro.props;
+const { ui, services, caseStudies } = getContent(locale);
+const copy = caseStudies.items[cs.id];
+const u = caseStudies.ui;
+const L = (p: string) => localizePath(p, locale);
+const used = cs.services.map((s) => services.find((x) => x.slug === s)!).filter(Boolean);
+const { prev, next } = neighbours(cs.id);
+const prevCopy = caseStudies.items[prev.id];
+const nextCopy = caseStudies.items[next.id];
+
+/** Per deliverable: which images render, and how they are laid out. */
+const deliverables = copy.deliverables.map((d) => {
+  const shown = visibleSlots(cs.id, d.media);
+  const isReviews = d.media.includes('before') && d.media.includes('after');
+  // Website: show old vs new side by side only when a real "old" screenshot exists.
+  const hasOld = realSlots(cs.id, ['old']).length > 0;
+  const websitePair = d.id === 'website' && hasOld;
+  const media = shown.filter((k) => !(d.id === 'website' && k === 'old' && !websitePair));
+  const hasSide = media.length > 0 || Boolean(d.quote);
+  return { ...d, shown: media, isReviews, websitePair, hasSide };
+});
+const hasVideos = Boolean(cs.videos?.length);
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: ui.nav.home, item: new URL(L('/'), Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: ui.nav.results, item: new URL(L(routes.results), Astro.site).href },
+    { '@type': 'ListItem', position: 3, name: copy.cardTitle, item: new URL(caseHref(cs.id, locale), Astro.site).href },
+  ],
+};
+---
+<BaseLayout
+  title={copy.meta.title}
+  description={copy.meta.description}
+  locale={locale}
+  path={`/results/${cs.slug}`}
+  ogType="article"
+  jsonLd={[breadcrumbLd]}
+>
+  <PageHero
+    eyebrow={`${u.caseStudy} · ${copy.client}`}
+    title={copy.title}
+    lead={copy.summary}
+    breadcrumbLabel={ui.nav.breadcrumb}
+    crumbs={[{ href: L('/'), label: ui.nav.home }, { href: L(routes.results), label: ui.nav.results }]}
+  >
+    <a href={L(contactWithInterest(cs.services[0]))} class="btn btn--primary">{ui.cta.consultation}<Icon name="arrow" /></a>
+    <a href={L(routes.results)} class="btn btn--ghost">{u.allCases}</a>
+    <aside slot="aside" class="glance">
+      <dl>
+        <div>
+          <dt>{u.client}</dt>
+          <dd>{copy.identity}</dd>
+        </div>
+        <div>
+          <dt>{u.owner}</dt>
+          <dd>{copy.owner} · {copy.ownerRole}</dd>
+        </div>
+        <div>
+          <dt>{u.builtFor}</dt>
+          <dd>
+            <ul role="list">{used.map((s) => <li><a href={L(routes.service(s.slug))}>{s.navName}</a></li>)}</ul>
+          </dd>
+        </div>
+      </dl>
+      <p class="glance__headline"><strong>{copy.headline.value}</strong><span>{copy.headline.label}</span></p>
+      <p class="glance__note"><Icon name="shield" size={14} />{cs.anonymized ? u.anonymised : u.identified}</p>
+    </aside>
+  </PageHero>
+
+  <!-- The problem + why it mattered -->
+  <section class="section" aria-labelledby="problem-title">
+    <div class="container problem">
+      <div data-reveal>
+        <p class="eyebrow">{u.problem}</p>
+        <h2 class="h2" id="problem-title">{copy.problem.text}</h2>
+        <ul role="list" class="xlist problem__list">{copy.problem.points.map((p) => <li>{p}</li>)}</ul>
+      </div>
+      <div class="why card" data-reveal>
+        <span class="icon-badge"><Icon name="eye" /></span>
+        <h3 class="h4">{u.why}</h3>
+        <p>{copy.why}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review growth: the before/after figures, big -->
+  {copy.comparison && (
+    <section class="section section--tight dark band" aria-label={copy.comparison.label}>
+      <div class="container band__inner">
+        <BeforeAfter caseId={cs.id} locale={locale} tone="dark" size="xl" />
+      </div>
+    </section>
+  )}
+
+  <!-- What we built -->
+  <section class="section section--pale" aria-labelledby="built-title">
+    <div class="container">
+      <div class="built-head" data-reveal>
+        <p class="eyebrow">{u.built}</p>
+        <h2 class="h2" id="built-title">{copy.cardTitle}</h2>
+      </div>
+      <div class="dels">
+        {deliverables.map((d, i) => (
+          <article class:list={['del', { 'del--flip': i % 2 === 1, 'del--solo': !d.hasSide }]}>
+            <div class="del__text" data-reveal>
+              <p class="del__n mono">{u.deliverable} {String(i + 1).padStart(2, '0')}</p>
+              <h3 class="h3">{d.title}</h3>
+              <p class="del__lead">{d.text}</p>
+              <ul role="list" class="checklist">{d.features.map((f) => <li>{f}</li>)}</ul>
+              {d.quote && d.shown.length > 0 && <CaseQuote caseId={cs.id} excerpt={d.quote} locale={locale} />}
+            </div>
+            {d.hasSide && <div class="del__media">
+              {d.isReviews && d.shown.length > 0 && (
+                <div class="del__pair" data-reveal>
+                  {d.shown.map((k) => (
+                    <div class="del__pair-item">
+                      <span class:list={['del__pair-tag', { 'del__pair-tag--after': k === 'after' }]}>{k === 'before' ? u.before : u.after}</span>
+                      <CaseImage caseId={cs.id} slot={k} locale={locale} sizes="(min-width: 1100px) 300px, 46vw" />
+                    </div>
+                  ))}
+                </div>
+              )}
+              {!d.isReviews && d.websitePair && (
+                <div class="del__pair" data-reveal>
+                  <div class="del__pair-item">
+                    <span class="del__pair-tag">{u.before}</span>
+                    <CaseImage caseId={cs.id} slot="old" locale={locale} sizes="(min-width: 1100px) 300px, 46vw" />
+                  </div>
+                  <div class="del__pair-item">
+                    <span class="del__pair-tag del__pair-tag--after">{u.after}</span>
+                    <CaseImage caseId={cs.id} slot="desktop" locale={locale} sizes="(min-width: 1100px) 300px, 46vw" />
+                  </div>
+                </div>
+              )}
+              {!d.isReviews && d.shown.length > 0 && (
+                <div class:list={['del__gallery', `del__gallery--${Math.min(d.shown.length, 4)}`]} data-reveal>
+                  {d.shown
+                    .filter((k) => !(d.websitePair && (k === 'old' || k === 'desktop')))
+                    .map((k, j) => (
+                      <CaseImage
+                        caseId={cs.id}
+                        slot={k}
+                        locale={locale}
+                        class={j === 0 && !d.websitePair ? 'del__primary' : 'del__secondary'}
+                        sizes={j === 0 && !d.websitePair ? '(min-width: 1100px) 620px, 92vw' : '(min-width: 1100px) 300px, 46vw'}
+                      />
+                    ))}
+                </div>
+              )}
+              {d.quote && d.shown.length === 0 && <CaseQuote caseId={cs.id} excerpt={d.quote} locale={locale} />}
+            </div>}
+          </article>
+        ))}
+      </div>
+
+      {hasVideos && (
+        <div class="videos">
+          <h3 class="h3" data-reveal>{u.videos}</h3>
+          <CaseVideos caseId={cs.id} locale={locale} />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- How it works + results -->
+  <section class="section" aria-labelledby="how-title">
+    <div class="container how">
+      <div data-reveal>
+        <h2 class="h3" id="how-title">{u.how}</h2>
+        <ol role="list" class="steps">
+          {copy.how.map((s, i) => (
+            <li><span class="steps__n mono">{String(i + 1).padStart(2, '0')}</span><span>{s}</span></li>
+          ))}
+        </ol>
+      </div>
+      <div class="results" data-reveal>
+        <h2 class="h3 results__title">{u.results}</h2>
+        <div class:list={['results__groups', { 'results__groups--2': copy.results.length > 1 }]}>
+          {copy.results.map((g) => (
+            <div class="results__group card">
+              <h3 class="h4">{g.title}</h3>
+              <ul role="list">
+                {g.items.map((r) => (
+                  <li class:list={{ 'has-value': Boolean(r.value) }}>
+                    {r.value ? <strong class="results__value">{r.value}</strong> : <Icon name="check" size={18} />}
+                    <span>{r.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        {copy.resultsNote && <p class="results__note">{copy.resultsNote}</p>}
+      </div>
+    </div>
+  </section>
+
+  <!-- The complete testimonial -->
+  <section class="section section--pale" aria-labelledby="testimonial-title">
+    <div class="container">
+      <h2 class="h3 t-title" id="testimonial-title" data-reveal>{u.inWords.replace('{name}', copy.owner)}</h2>
+      <Testimonial caseId={cs.id} locale={locale} variant={copy.comparison ? 'wide' : 'card'} link={false} />
+      <nav class="pn" aria-label={u.allCases}>
+        <a href={caseHref(prev.id, locale)} class="pn__link">
+          <span class="pn__dir"><Icon name="arrow" size={16} />{u.previous}</span>
+          <strong>{prevCopy.cardTitle}</strong>
+          <span>{prevCopy.client}</span>
+        </a>
+        <a href={caseHref(next.id, locale)} class="pn__link pn__link--next">
+          <span class="pn__dir">{u.next}<Icon name="arrow" size={16} /></span>
+          <strong>{nextCopy.cardTitle}</strong>
+          <span>{nextCopy.client}</span>
+        </a>
+      </nav>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={caseStudies.page.cta.title} text={caseStudies.page.cta.text} href={L(contactWithInterest(cs.services[0]))} />
+</BaseLayout>
+
+<style>
+  /* Hero "at a glance" */
+  .glance {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--d-line);
+    backdrop-filter: blur(6px);
+  }
+  .glance dl {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .glance dt {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--d-muted);
+  }
+  .glance dd {
+    margin: 0.25rem 0 0;
+    font-weight: 600;
+    color: var(--d-text);
+  }
+  .glance ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0;
+  }
+  .glance ul a {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    color: var(--cyan-300);
+    text-decoration: none;
+    border: 1px solid rgba(54, 200, 239, 0.3);
+  }
+  .glance__headline {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--d-line);
+  }
+  .glance__headline strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    background: var(--grad-text-dark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glance__headline span {
+    color: var(--d-muted);
+    font-weight: 600;
+  }
+  .glance__note {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    color: var(--d-muted);
+  }
+
+  /* Problem */
+  .problem {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 960px) {
+    .problem {
+      grid-template-columns: 1.3fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .problem .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .problem h2 {
+    max-width: 24ch;
+  }
+  .problem__list {
+    margin-top: 1.75rem;
+    color: var(--ink-2);
+  }
+  .why {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .why p {
+    color: var(--ink-2);
+  }
+
+  /* Big before/after band */
+  .band {
+    background:
+      radial-gradient(60% 120% at 0% 50%, rgba(33, 159, 232, 0.25), transparent 60%),
+      radial-gradient(50% 120% at 100% 50%, rgba(32, 205, 184, 0.15), transparent 60%),
+      var(--grad-navy);
+  }
+  .band__inner {
+    max-width: 900px;
+  }
+
+  /* Deliverables */
+  .built-head {
+    max-width: 760px;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .built-head .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .dels {
+    display: grid;
+    gap: clamp(3.5rem, 7vw, 6rem);
+  }
+  .del {
+    display: grid;
+    gap: 2.25rem;
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .del {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: clamp(2.5rem, 5vw, 4.5rem);
+    }
+    .del--flip .del__text {
+      order: 2;
+    }
+    .del--solo {
+      grid-template-columns: minmax(0, 760px);
+    }
+  }
+  .del__text {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .del__n {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--blue-700);
+    letter-spacing: 0.05em;
+  }
+  .del__lead {
+    font-size: 1.08rem;
+    color: var(--ink-2);
+  }
+  .del .checklist {
+    margin: 0.25rem 0 0.5rem;
+  }
+  .del__media {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+  .del__gallery {
+    display: grid;
+    gap: 1.25rem;
+    align-items: start;
+  }
+  @media (min-width: 560px) {
+    .del__gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .del__gallery--3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .del__gallery--4 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .del__gallery :global(.del__primary) {
+      grid-column: 1 / -1;
+    }
+    .del__gallery--1,
+    .del__gallery--2 {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .del__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .del__pair-item {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .del__pair-tag {
+    justify-self: start;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--navy-700);
+  }
+  .del__pair-tag--after {
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .videos {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(3.5rem, 7vw, 5rem);
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius-xl);
+    background: var(--grad-navy);
+  }
+  .videos h3 {
+    color: #fff;
+  }
+
+  /* How + results */
+  .how {
+    display: grid;
+    gap: 3rem;
+  }
+  @media (min-width: 1000px) {
+    .how {
+      grid-template-columns: 1fr 1.15fr;
+      gap: 4.5rem;
+      align-items: start;
+    }
+  }
+  .steps {
+    display: grid;
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .steps__n {
+    font-weight: 700;
+    color: var(--blue-700);
+  }
+  .results__title {
+    margin-bottom: 1.5rem;
+  }
+  .results__groups {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .results__groups--2 {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .results__group {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  .results__group ul {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .results__group li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.7rem;
+    align-items: baseline;
+    color: var(--ink-2);
+  }
+  .results__group li :global(svg) {
+    color: var(--teal-600);
+    transform: translateY(3px);
+  }
+  .results__group li.has-value {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+  .results__value {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .results__note {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  /* Testimonial + prev/next */
+  .t-title {
+    margin-bottom: 1.5rem;
+  }
+  .pn {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  @media (min-width: 720px) {
+    .pn {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pn__link {
+    display: grid;
+    gap: 0.3rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--white);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color 0.3s, transform 0.3s var(--ease);
+  }
+  .pn__link:hover {
+    border-color: rgba(33, 159, 232, 0.4);
+    transform: translateY(-2px);
+  }
+  .pn__link--next {
+    text-align: right;
+  }
+  .pn__dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+  }
+  .pn__link:not(.pn__link--next) .pn__dir :global(svg) {
+    transform: rotate(180deg);
+  }
+  .pn__link--next .pn__dir {
+    justify-content: flex-end;
+  }
+  .pn__link strong {
+    font-family: var(--font-display);
+  }
+  .pn__link span:last-child {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

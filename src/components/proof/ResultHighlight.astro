@@ -1,0 +1,226 @@
+---
+/**
+ * A verified headline result (src/content/proof.ts → highlightResults), linked to its case study.
+ * The number counts up ONCE when it first scrolls into view, then stays still —
+ * it is a historical result, never a live counter.
+ */
+import Icon from '../Icon.astro';
+import { publishedHighlights } from '../../content/proof';
+import { getContent, type Locale } from '../../i18n';
+import { caseHref } from '../../lib/case-copy';
+
+interface Props {
+  locale: Locale;
+  id: string;
+  variant?: 'feature' | 'compact';
+  /** Show the "how it happened" paragraph. */
+  explain?: boolean;
+}
+const { locale, id, variant = 'feature', explain = true } = Astro.props;
+const r = publishedHighlights().find((x) => x.id === id);
+const { pages } = getContent(locale);
+const p = pages.proof;
+const t = r ? p.highlights[r.id] : undefined;
+const display = r ? `${r.value}${r.suffix ?? ''}` : '';
+---
+{r && t && (
+  <figure class:list={['rh', `rh--${variant}`, { dark: variant === 'feature' }]} data-reveal>
+    <div class="rh__glow" aria-hidden="true"></div>
+    <div class="rh__rings" aria-hidden="true"></div>
+    <div class="rh__main">
+      <p class="rh__eyebrow"><Icon name="shield" size={15} />{p.resultEyebrow}</p>
+      <p class="rh__figure">
+        <span class="sr-only">{t.client}: {display} {t.unit} {t.period}.</span>
+        <span class="rh__num" aria-hidden="true" data-count={r.value} data-suffix={r.suffix ?? ''}>{display}</span>
+      </p>
+      <p class="rh__unit" aria-hidden="true">
+        <span class="rh__stars">{Array.from({ length: 5 }).map(() => <Icon name="star" size={18} />)}</span>
+        {t.unit}
+      </p>
+      <p class="rh__period" aria-hidden="true">{t.client} · {t.period}</p>
+    </div>
+    <figcaption class="rh__side">
+      <p class="rh__caption">{p.resultCaption}</p>
+      {explain && <p class="rh__how">{p.resultHow}</p>}
+      {r.caseId && (
+        <a class="rh__link" href={caseHref(r.caseId, locale)}>{p.caseLink}<Icon name="arrow" size={16} /></a>
+      )}
+      <p class="rh__note">{p.resultNote}</p>
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .rh {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: center;
+    border-radius: var(--radius-xl);
+    padding: clamp(2rem, 5vw, 3.75rem);
+  }
+  .rh--feature {
+    background:
+      radial-gradient(70% 90% at 0% 0%, rgba(33, 159, 232, 0.28), transparent 60%),
+      radial-gradient(60% 80% at 100% 100%, rgba(32, 205, 184, 0.18), transparent 65%),
+      linear-gradient(160deg, #142844, #111c32 60%, #0b1426);
+    border: 1px solid rgba(120, 190, 240, 0.16);
+    box-shadow: 0 40px 80px -40px rgba(17, 28, 50, 0.7), 0 0 0 1px rgba(54, 200, 239, 0.06) inset;
+  }
+  .rh--compact {
+    background: linear-gradient(180deg, #fff, #f7fbfe);
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow);
+  }
+  @media (min-width: 900px) {
+    .rh {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+  .rh__glow {
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    left: -120px;
+    top: -160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(54, 200, 239, 0.25), transparent 65%);
+    filter: blur(30px);
+    pointer-events: none;
+  }
+  .rh--compact .rh__glow {
+    background: radial-gradient(circle, rgba(54, 200, 239, 0.12), transparent 65%);
+  }
+  .rh__rings {
+    position: absolute;
+    width: 640px;
+    height: 640px;
+    right: -280px;
+    bottom: -320px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 46px, rgba(54, 200, 239, 0.09) 46px 47px);
+    pointer-events: none;
+  }
+  .rh__main,
+  .rh__side {
+    position: relative;
+  }
+  .rh__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.1);
+    border: 1px solid rgba(54, 200, 239, 0.25);
+  }
+  .rh--compact .rh__eyebrow {
+    color: var(--blue-700);
+    background: rgba(33, 159, 232, 0.08);
+    border-color: rgba(33, 159, 232, 0.2);
+  }
+  .rh__figure {
+    margin-top: 1.1rem;
+    line-height: 0.9;
+  }
+  .rh__num {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(5rem, 14vw, 9.5rem);
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+    background: var(--grad-text-dark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+    filter: drop-shadow(0 10px 40px rgba(54, 200, 239, 0.3));
+  }
+  .rh--compact .rh__num {
+    font-size: clamp(3.8rem, 9vw, 6rem);
+    background-image: var(--grad-text-light);
+    filter: none;
+  }
+  .rh__unit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.8rem;
+    margin-top: 0.6rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2.2vw, 1.6rem);
+    letter-spacing: -0.02em;
+  }
+  .rh__stars {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--cyan-400);
+  }
+  .rh__stars :global(svg) {
+    fill: currentColor;
+  }
+  .rh--compact .rh__stars {
+    color: var(--blue-500);
+  }
+  .rh__period {
+    margin-top: 0.35rem;
+    color: var(--d-muted);
+    font-size: 1.02rem;
+  }
+  .rh--compact .rh__period {
+    color: var(--muted);
+  }
+  .rh__caption {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+  .rh__how {
+    margin-top: 1rem;
+    color: var(--muted);
+  }
+  .rh__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.1rem;
+    font-weight: 700;
+    color: var(--cyan-300);
+    text-decoration: none;
+  }
+  .rh__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rh__link :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+  .rh__link:hover :global(svg) {
+    transform: translateX(3px);
+  }
+  .rh--compact .rh__link {
+    color: var(--blue-700);
+  }
+  .rh__note {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--d-line);
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .rh--compact .rh__note {
+    border-color: var(--line);
+  }
+</style>

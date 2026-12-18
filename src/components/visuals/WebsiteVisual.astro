@@ -1,0 +1,67 @@
+---
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+interface Props {
+  locale?: Locale;
+}
+const notes = getContent(Astro.props.locale ?? defaultLocale).visuals.website.notes;
+---
+<div class="wb">
+  <div class="wb__browser" aria-hidden="true">
+    <div class="wb__bar"><i></i><i></i><i></i><span class="wb__url"></span></div>
+    <div class="wb__page">
+      <div class="wb__nav"><span class="wb__logo"></span><span class="wb__navlinks"><i></i><i></i><i></i></span><span class="wb__navcta"></span></div>
+      <div class="wb__hero">
+        <span class="wb__h wb__h--1"></span><span class="wb__h wb__h--2"></span>
+        <span class="wb__p"></span><span class="wb__p wb__p--s"></span>
+        <span class="wb__btn"></span>
+        <b class="wb__pin" style="top:10px;left:-13px">1</b>
+        <b class="wb__pin" style="bottom:12px;left:-13px">3</b>
+      </div>
+      <div class="wb__proof"><span>★★★★★</span><span>★★★★★</span><span>★★★★★</span><b class="wb__pin" style="top:-11px;right:-11px">2</b></div>
+      <div class="wb__cols"><i></i><i></i><i></i></div>
+      <div class="wb__form"><span></span><span></span><span class="wb__send"></span><b class="wb__pin" style="top:-12px;left:-12px">5</b></div>
+      <div class="wb__chat"><span></span><b class="wb__pin" style="top:-12px;left:-14px">4</b></div>
+    </div>
+  </div>
+  <ol class="wb__notes" role="list">
+    {notes.map((n, i) => (
+      <li><b>{i + 1}</b><div><strong>{n.t}</strong><p>{n.d}</p></div></li>
+    ))}
+  </ol>
+</div>
+<style>
+  .wb { display: grid; gap: 2.5rem; align-items: center; }
+  @media (min-width: 900px) { .wb { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; } }
+  .wb__browser { margin-inline: 12px; border-radius: 18px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-lg); }
+  .wb__bar { display: flex; align-items: center; gap: 6px; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--line); background: var(--pale); border-radius: 18px 18px 0 0; }
+  .wb__bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); }
+  .wb__url { flex: 1; height: 18px; margin-left: 0.75rem; border-radius: 6px; background: var(--white); border: 1px solid var(--line); }
+  .wb__page { position: relative; padding: 1.1rem 1.25rem 1.4rem; display: grid; gap: 1rem; }
+  .wb__nav { display: flex; align-items: center; gap: 1rem; }
+  .wb__logo { width: 22px; height: 22px; border-radius: 50%; background: var(--grad); }
+  .wb__navlinks { display: flex; gap: 0.5rem; margin-left: auto; }
+  .wb__navlinks i { width: 32px; height: 6px; border-radius: 3px; background: var(--pale-2); }
+  .wb__navcta { width: 60px; height: 20px; border-radius: 999px; background: var(--navy-850); }
+  .wb__hero { position: relative; display: grid; gap: 0.55rem; padding: 1.4rem 1.2rem; border-radius: 14px; background: linear-gradient(160deg, var(--navy-800), var(--navy-900)); }
+  .wb__h { height: 14px; border-radius: 4px; background: #e9f1fa; }
+  .wb__h--1 { width: 82%; }
+  .wb__h--2 { width: 58%; background: var(--grad); }
+  .wb__p { height: 6px; width: 90%; border-radius: 3px; background: rgba(167, 185, 207, 0.5); margin-top: 0.3rem; }
+  .wb__p--s { width: 64%; margin-top: 0; }
+  .wb__btn { width: 110px; height: 26px; margin-top: 0.5rem; border-radius: 999px; background: var(--grad-btn); }
+  .wb__proof { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .wb__proof span { padding: 0.55rem 0.25rem; border-radius: 10px; text-align: center; font-size: 0.68rem; letter-spacing: 1px; color: #f5b82e; background: var(--pale); border: 1px solid var(--line); overflow: hidden; white-space: nowrap; }
+  .wb__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+  .wb__cols i { height: 46px; border-radius: 10px; background: var(--pale); }
+  .wb__form { position: relative; display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; padding: 0.75rem; border-radius: 12px; border: 1.5px dashed rgba(33, 159, 232, 0.45); background: rgba(33, 159, 232, 0.05); }
+  .wb__form span { height: 22px; border-radius: 6px; background: var(--white); border: 1px solid var(--line); }
+  .wb__form .wb__send { width: 56px; background: var(--navy-850); border: 0; }
+  .wb__chat { position: absolute; right: 1rem; bottom: 5.25rem; }
+  .wb__chat span { display: block; width: 44px; height: 44px; border-radius: 50% 50% 8px 50%; background: var(--grad-btn); box-shadow: 0 10px 24px -8px rgba(54, 200, 239, 0.8); }
+  .wb__pin { position: absolute; z-index: 2; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-family: var(--font-display); font-size: 0.78rem; font-weight: 800; color: var(--white); background: var(--blue-600); box-shadow: 0 0 0 4px rgba(33, 159, 232, 0.22); }
+  .wb__notes { display: grid; gap: 1.1rem; margin: 0; }
+  .wb__notes li { display: grid; grid-template-columns: 32px 1fr; gap: 0.9rem; }
+  .wb__notes b { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-family: var(--font-display); font-weight: 800; font-size: 0.85rem; color: var(--white); background: var(--blue-600); }
+  .wb__notes strong { font-family: var(--font-display); font-size: 1.02rem; }
+  .wb__notes p { font-size: 0.93rem; color: var(--muted); margin-top: 0.1rem; }
+</style>

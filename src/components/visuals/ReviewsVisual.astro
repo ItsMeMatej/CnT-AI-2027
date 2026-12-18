@@ -1,0 +1,320 @@
+---
+/**
+ * Review growth process: completed visit → timed request → one-tap review → steady growth.
+ * Illustrative only: no real business, no real counts, neutral (unfilled) stars on the
+ * review form so nothing implies only positive reviews are requested.
+ */
+import Icon from '../Icon.astro';
+import { getContent, defaultLocale, type Locale } from '../../i18n';
+
+interface Props {
+  locale?: Locale;
+  steps?: { title: string; text: string }[];
+}
+const { locale = defaultLocale } = Astro.props;
+const { home, visuals } = getContent(locale);
+const steps = Astro.props.steps ?? home.reviews.steps;
+const v = visuals.reviews;
+const bars = [22, 30, 28, 40, 46, 52, 60, 66, 74, 82];
+---
+<div class="rvf" data-anim>
+  <ol class="rvf__track" role="list">
+    <li class="rvf__station" data-reveal style="--d:0">
+      <div class="rvf__stage" aria-hidden="true">
+        <div class="rvf__receipt">
+          <span class="rvf__receipt-icon"><Icon name="check" size={18} /></span>
+          <span class="rvf__line rvf__line--w70"></span>
+          <span class="rvf__line rvf__line--w50"></span>
+          <span class="rvf__line rvf__line--w60"></span>
+          <span class="rvf__chip">{v.visitDone}</span>
+        </div>
+      </div>
+      <p class="rvf__n">01</p>
+      <h3 class="rvf__title">{steps[0].title}</h3>
+      <p class="rvf__text">{steps[0].text}</p>
+    </li>
+    <li class="rvf__station" data-reveal style="--d:1">
+      <div class="rvf__stage" aria-hidden="true">
+        <div class="rvf__phone">
+          <span class="rvf__notch"></span>
+          <p class="rvf__bubble">{v.request}</p>
+          <p class="rvf__btn">{v.requestButton}</p>
+        </div>
+      </div>
+      <p class="rvf__n">02</p>
+      <h3 class="rvf__title">{steps[1].title}</h3>
+      <p class="rvf__text">{steps[1].text}</p>
+    </li>
+    <li class="rvf__station" data-reveal style="--d:2">
+      <div class="rvf__stage" aria-hidden="true">
+        <div class="rvf__form">
+          <p class="rvf__form-head"><span class="rvf__avatar"></span>{v.formTitle}</p>
+          <p class="rvf__stars">{Array.from({ length: 5 }).map(() => <Icon name="star" size={20} />)}</p>
+          <span class="rvf__line rvf__line--w90"></span>
+          <span class="rvf__line rvf__line--w70"></span>
+          <span class="rvf__post">{v.post}</span>
+          <span class="rvf__tap"></span>
+        </div>
+      </div>
+      <p class="rvf__n">03</p>
+      <h3 class="rvf__title">{steps[2].title}</h3>
+      <p class="rvf__text">{steps[2].text}</p>
+    </li>
+    <li class="rvf__station" data-reveal style="--d:3">
+      <div class="rvf__stage" aria-hidden="true">
+        <div class="rvf__chart">
+          {bars.map((h, i) => <span style={`--h:${h}%;--i:${i}`}></span>)}
+          <svg class="rvf__trend" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M2 82 C 30 74, 50 52, 98 14" /></svg>
+        </div>
+      </div>
+      <p class="rvf__n">04</p>
+      <h3 class="rvf__title">{steps[3].title}</h3>
+      <p class="rvf__text">{steps[3].text}</p>
+    </li>
+  </ol>
+</div>
+
+<style>
+  .rvf__track {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  @media (min-width: 720px) {
+    .rvf__track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1100px) {
+    .rvf__track {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .rvf__track::before {
+      content: '';
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 104px;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, rgba(33, 159, 232, 0.5) 0 8px, transparent 8px 16px);
+      background-size: 32px 2px;
+      animation: rvf-flow 2.4s linear infinite;
+    }
+  }
+  @keyframes rvf-flow {
+    to {
+      background-position: 32px 0;
+    }
+  }
+  .rvf__station {
+    position: relative;
+    padding: 1.1rem 1.1rem 1.4rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, #fff, #f8fbfe);
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow-sm);
+  }
+  .rvf__stage {
+    position: relative;
+    height: 180px;
+    display: grid;
+    place-items: center;
+    border-radius: 18px;
+    background:
+      radial-gradient(70% 70% at 50% 40%, rgba(54, 200, 239, 0.14), transparent 70%),
+      linear-gradient(180deg, #f2f8fd, #e9f2f9);
+    border: 1px solid rgba(33, 159, 232, 0.1);
+    overflow: hidden;
+  }
+  .rvf__n {
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--blue-700);
+    letter-spacing: 0.08em;
+  }
+  .rvf__title {
+    margin-top: 0.3rem;
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  .rvf__text {
+    margin-top: 0.4rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .rvf__line {
+    display: block;
+    height: 7px;
+    border-radius: 4px;
+    background: #d7e4ef;
+  }
+  .rvf__line--w50 { width: 50%; }
+  .rvf__line--w60 { width: 60%; }
+  .rvf__line--w70 { width: 70%; }
+  .rvf__line--w90 { width: 90%; }
+
+  .rvf__receipt {
+    position: relative;
+    width: 62%;
+    display: grid;
+    gap: 0.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .rvf__receipt-icon {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--grad);
+  }
+  .rvf__chip {
+    position: absolute;
+    right: -14%;
+    bottom: -12px;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--teal-600);
+    background: #e6faf6;
+    border: 1px solid rgba(32, 205, 184, 0.35);
+  }
+
+  .rvf__phone {
+    position: relative;
+    width: 124px;
+    height: 210px;
+    margin-top: 48px;
+    padding: 1.4rem 0.55rem 0.6rem;
+    border-radius: 22px;
+    background: #fff;
+    border: 5px solid #13233d;
+    box-shadow: var(--shadow);
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+  }
+  .rvf__notch {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    translate: -50% 0;
+    width: 34px;
+    height: 5px;
+    border-radius: 4px;
+    background: #13233d;
+  }
+  .rvf__bubble {
+    padding: 0.45rem 0.55rem;
+    border-radius: 10px 10px 10px 3px;
+    font-size: 0.62rem;
+    line-height: 1.35;
+    color: var(--ink);
+    background: #edf4fa;
+    animation: rvf-pop 7s var(--ease) infinite;
+  }
+  .rvf__btn {
+    justify-self: start;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    animation: rvf-pop 7s var(--ease) infinite;
+    animation-delay: 0.3s;
+  }
+  @keyframes rvf-pop {
+    0%, 6% { opacity: 0; transform: translateY(6px); }
+    14%, 90% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+
+  .rvf__form {
+    position: relative;
+    width: 78%;
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.9rem 1rem;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .rvf__form-head {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .rvf__avatar {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(140deg, #bfe8f8, #9fd5ef);
+  }
+  .rvf__stars {
+    display: flex;
+    gap: 3px;
+    color: #a9c2d8;
+  }
+  .rvf__post {
+    justify-self: end;
+    padding: 0.2rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--blue-600);
+  }
+  .rvf__tap {
+    position: absolute;
+    right: 8%;
+    bottom: 6%;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid rgba(33, 159, 232, 0.6);
+    animation: pulse-ring 2.4s ease-out infinite;
+  }
+
+  .rvf__chart {
+    position: relative;
+    width: 82%;
+    height: 70%;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    padding: 0 0.3rem 0.3rem;
+    border-bottom: 1px solid rgba(20, 40, 68, 0.15);
+  }
+  .rvf__chart span {
+    flex: 1;
+    height: var(--h);
+    border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, #36c8ef, #219fe8);
+    opacity: 0.85;
+    transform-origin: bottom;
+  }
+  .rvf__trend {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--teal-400);
+    stroke-width: 2.5;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 3 5;
+  }
+</style>

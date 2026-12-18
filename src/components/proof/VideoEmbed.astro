@@ -1,0 +1,88 @@
+---
+/** Click-to-play video (no third-party requests until the visitor presses play). */
+import type { Video } from '../../content/proof';
+interface Props {
+  video: Video;
+  title: string;
+  playLabel: string;
+}
+const { video, title, playLabel } = Astro.props;
+const src =
+  video.kind === 'youtube'
+    ? `https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`
+    : video.kind === 'vimeo'
+      ? `https://player.vimeo.com/video/${video.id}?autoplay=1&dnt=1`
+      : video.src;
+const poster = video.poster ?? (video.kind === 'youtube' ? `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg` : undefined);
+---
+<div class="video" data-video data-kind={video.kind} data-src={src} data-title={title}>
+  <button type="button" class="video__play" aria-label={`${playLabel}: ${title}`}>
+    {poster && <img src={poster} alt="" loading="lazy" decoding="async" />}
+    <span class="video__btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg></span>
+  </button>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-video]').forEach((box) => {
+    box.querySelector('button')?.addEventListener('click', () => {
+      const { kind, src = '', title = '' } = box.dataset;
+      if (kind === 'file') {
+        const v = document.createElement('video');
+        v.src = src;
+        v.controls = true;
+        v.autoplay = true;
+        v.playsInline = true;
+        box.replaceChildren(v);
+      } else {
+        const f = document.createElement('iframe');
+        f.src = src;
+        f.title = title;
+        f.allow = 'autoplay; fullscreen; picture-in-picture';
+        f.allowFullscreen = true;
+        box.replaceChildren(f);
+      }
+    });
+  });
+</script>
+<style>
+  .video {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--navy-850);
+  }
+  .video :global(iframe),
+  .video :global(video),
+  .video__play,
+  .video__play img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+  .video__play {
+    cursor: pointer;
+    padding: 0;
+    background: linear-gradient(160deg, var(--navy-800), var(--navy-950));
+  }
+  .video__btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    margin: -36px 0 0 -36px;
+    border-radius: 50%;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    box-shadow: 0 12px 30px -8px rgba(54, 200, 239, 0.7);
+    transition: transform 0.3s var(--ease);
+  }
+  .video__play:hover .video__btn {
+    transform: scale(1.08);
+  }
+</style>

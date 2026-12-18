@@ -1,0 +1,101 @@
+---
+/** The closing conversion block used at the bottom of pages. */
+import Icon from './Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  eyebrow?: string;
+  title: string;
+  text: string;
+  button?: string;
+  href?: string;
+}
+const { locale, eyebrow, title, text, button, href } = Astro.props;
+const { ui } = getContent(locale);
+const target = href ?? localizePath(routes.contact, locale);
+---
+<section class="cta-band dark">
+  <div class="cta-band__bg" aria-hidden="true"></div>
+  <div class="container">
+    <div class="cta-band__inner" data-reveal>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2 class="h2">{title}</h2>
+      <p class="lead">{text}</p>
+      <div class="btn-row btn-row--stack-sm cta-band__actions">
+        <a href={target} class="btn btn--primary btn--lg">{button ?? ui.cta.consultation}<Icon name="arrow" /></a>
+        <a href={site.contact.phoneHref} class="btn btn--ghost btn--lg"><Icon name="phone" />{site.contact.phoneDisplay}</a>
+      </div>
+      <ul class="reassure" role="list">
+        {ui.reassurance.map((r) => <li><Icon name="check" size={16} />{r}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+<style>
+  .cta-band {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(5rem, 10vw, 8.5rem);
+    background: var(--navy-900);
+    text-align: center;
+  }
+  .cta-band__bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 80% at 50% 110%, rgba(33, 159, 232, 0.45), transparent 70%),
+      radial-gradient(40% 60% at 85% 0%, rgba(32, 205, 184, 0.18), transparent 70%),
+      radial-gradient(40% 60% at 10% 10%, rgba(54, 200, 239, 0.14), transparent 70%);
+  }
+  .cta-band__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(160, 200, 240, 0.16) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 60%, #000, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 60%, #000, transparent 75%);
+  }
+  .cta-band__inner {
+    position: relative;
+    max-width: 820px;
+    margin-inline: auto;
+  }
+  .cta-band .eyebrow {
+    justify-content: center;
+    margin-bottom: 1.2rem;
+  }
+  .cta-band h2 {
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+  }
+  .cta-band .lead {
+    margin: 1.4rem auto 0;
+    max-width: 62ch;
+  }
+  .cta-band__actions {
+    justify-content: center;
+    margin-top: 2.4rem;
+  }
+  .reassure {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem 1.6rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+    color: var(--d-muted);
+  }
+  .reassure li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .reassure :global(svg) {
+    color: var(--teal-400);
+  }
+</style>

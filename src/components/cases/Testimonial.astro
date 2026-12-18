@@ -1,0 +1,270 @@
+---
+/**
+ * A complete owner testimonial — never shortened. English pages show the owner's
+ * exact words; other languages show a marked translation with the original alongside.
+ * No star ratings or invented details: only the owner, the permitted identification
+ * and the work we did for them.
+ */
+import Icon from '../Icon.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import { caseQuote, caseHref } from '../../lib/case-copy';
+import { getCase, type CaseId } from '../../content/case-studies';
+import { getContent, localizePath, type Locale } from '../../i18n';
+import { routes } from '../../i18n/routes';
+
+interface Props {
+  caseId: CaseId;
+  locale: Locale;
+  variant?: 'feature' | 'wide' | 'card';
+  link?: boolean;
+}
+const { caseId, locale, variant = 'card', link = true } = Astro.props;
+const { caseStudies, services } = getContent(locale);
+const cs = getCase(caseId);
+const copy = caseStudies.items[caseId];
+const u = caseStudies.ui;
+const q = caseQuote(caseId, locale);
+const svc = cs.services.map((s) => services.find((x) => x.slug === s)!).filter(Boolean);
+const showFigures = (variant === 'feature' || variant === 'wide') && copy.comparison;
+---
+<figure class:list={['tm', `tm--${variant}`, { dark: variant === 'feature' }]} data-reveal>
+  <div class="tm__body">
+    <header class="tm__head">
+      <span class="tm__who"><Icon name="pin" size={15} />{copy.identity}</span>
+      <span class="tm__tag">{copy.tag}</span>
+    </header>
+    <span class="tm__mark" aria-hidden="true"><Icon name="quote" size={variant === 'card' ? 26 : 34} /></span>
+    <blockquote lang={q.translated ? locale : 'en'}><p>{q.text}</p></blockquote>
+    <figcaption class="tm__by">
+      <span class="tm__avatar" aria-hidden="true">{copy.owner.slice(0, 1)}</span>
+      <span class="tm__name">
+        <strong>— {q.attribution}</strong>
+        <span>{copy.ownerRole} · {cs.anonymized ? u.anonymised : u.identified}</span>
+      </span>
+    </figcaption>
+    {q.translated && (
+      <details class="tm__orig">
+        <summary>{u.translated} · {u.original}</summary>
+        <blockquote lang="en"><p>{q.original}</p><footer>— {q.originalAttribution}</footer></blockquote>
+      </details>
+    )}
+    {link && (
+      <p class="tm__links">
+        <a class="link-arrow" href={caseHref(caseId, locale)}>{u.readFull}<Icon name="arrow" /></a>
+        {svc.map((s) => <a class="tm__svc" href={localizePath(routes.service(s.slug), locale)}>{s.navName}</a>)}
+      </p>
+    )}
+  </div>
+  {showFigures && (
+    <div class="tm__figures">
+      <BeforeAfter caseId={caseId} locale={locale} tone={variant === 'feature' ? 'dark' : 'light'} size={variant === 'feature' ? 'xl' : 'md'} />
+    </div>
+  )}
+</figure>
+
+<style>
+  .tm {
+    position: relative;
+    margin: 0;
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+    border-radius: var(--radius-lg);
+    padding: clamp(1.5rem, 3.5vw, 2.25rem);
+    background: linear-gradient(180deg, #fff, #f8fbfe);
+    border: 1px solid rgba(20, 40, 68, 0.08);
+    box-shadow: var(--inner-hi), var(--shadow);
+    min-width: 0;
+  }
+  .tm--feature {
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    padding: clamp(1.75rem, 5vw, 3.5rem);
+    background:
+      radial-gradient(70% 90% at 100% 0%, rgba(33, 159, 232, 0.25), transparent 60%),
+      radial-gradient(60% 80% at 0% 100%, rgba(32, 205, 184, 0.16), transparent 65%),
+      linear-gradient(160deg, #142844, #111c32 60%, #0b1426);
+    border-color: rgba(120, 190, 240, 0.16);
+    box-shadow: 0 40px 80px -40px rgba(17, 28, 50, 0.7);
+  }
+  .tm--wide {
+    border-radius: var(--radius-xl);
+    padding: clamp(1.75rem, 4.5vw, 3rem);
+  }
+  @media (min-width: 960px) {
+    .tm--feature,
+    .tm--wide {
+      grid-template-columns: 1.25fr 1fr;
+    }
+    .tm--wide {
+      grid-template-columns: 1fr 0.8fr;
+    }
+    .tm--feature .tm__figures {
+      order: -1;
+    }
+  }
+  .tm__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+  .tm__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+  .tm__who {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .tm__who :global(svg) {
+    color: var(--blue-600);
+  }
+  .tm__tag {
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--teal-600);
+    background: rgba(32, 205, 184, 0.1);
+    border: 1px solid rgba(32, 205, 184, 0.25);
+  }
+  .tm--feature .tm__who {
+    color: var(--d-text);
+  }
+  .tm--feature .tm__who :global(svg) {
+    color: var(--cyan-400);
+  }
+  .tm--feature .tm__tag {
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.1);
+    border-color: rgba(54, 200, 239, 0.28);
+  }
+  .tm__mark {
+    color: var(--cyan-400);
+    line-height: 0;
+  }
+  .tm blockquote {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.68;
+    color: var(--ink);
+  }
+  .tm--feature blockquote,
+  .tm--wide blockquote {
+    font-family: var(--font-display);
+    font-size: clamp(1.12rem, 1.7vw, 1.32rem);
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: -0.012em;
+  }
+  .tm--feature blockquote {
+    color: #fff;
+  }
+  .tm__by {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line);
+  }
+  .tm--feature .tm__by {
+    border-color: var(--d-line);
+  }
+  .tm__avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .tm__name {
+    display: grid;
+    gap: 0.1rem;
+    font-size: 0.9rem;
+  }
+  .tm__name strong {
+    font-family: var(--font-display);
+    font-size: 0.98rem;
+  }
+  .tm__name span {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .tm--feature .tm__name span {
+    color: var(--d-muted);
+  }
+  .tm__orig {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .tm__orig summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--blue-700);
+  }
+  .tm--feature .tm__orig summary {
+    color: var(--cyan-300);
+  }
+  .tm__orig blockquote {
+    margin-top: 0.6rem;
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--muted);
+  }
+  .tm--feature .tm__orig blockquote {
+    color: var(--d-muted);
+  }
+  .tm__orig footer {
+    margin-top: 0.4rem;
+    font-style: normal;
+    font-weight: 600;
+  }
+  .tm__links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-top: 0.2rem;
+  }
+  .tm__svc {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+  .tm__svc:hover {
+    color: var(--blue-700);
+    border-color: rgba(33, 159, 232, 0.4);
+  }
+  .tm--feature .tm__svc {
+    color: var(--d-muted);
+    border-color: var(--d-line);
+  }
+  .tm__figures {
+    min-width: 0;
+  }
+  .tm--wide .tm__figures {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+</style>

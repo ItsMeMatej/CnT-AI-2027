@@ -1,0 +1,296 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes, contactWithInterest } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { useCases: u, services, ui } = getContent(locale);
+const L = (p: string) => localizePath(p, locale);
+const svc = (slug: string) => services.find((s) => s.slug === slug)!;
+---
+<BaseLayout title={u.meta.title} description={u.meta.description} locale={locale} path={routes.useCases}>
+  <PageHero eyebrow={u.hero.eyebrow} title={u.hero.title} lead={u.hero.lead}>
+    <a href="#industries" class="btn btn--primary btn--lg">{u.jumpLabel}<Icon name="chevronDown" /></a>
+  </PageHero>
+
+  <nav class="jump" id="industries" aria-label={u.jumpLabel}>
+    <div class="container">
+      <ul role="list">
+        {u.industries.map((ind) => <li><a href={`#${ind.id}`}>{ind.name}</a></li>)}
+      </ul>
+    </div>
+  </nav>
+
+  {u.industries.map((ind, i) => (
+    <section class:list={['section industry', { 'section--pale': i % 2 === 1 }]} id={ind.id} aria-labelledby={`${ind.id}-title`}>
+      <div class="container">
+        <header class="industry__head" data-reveal>
+          <span class="industry__num mono">{String(i + 1).padStart(2, '0')} / {String(u.industries.length).padStart(2, '0')}</span>
+          <h2 class="h2" id={`${ind.id}-title`}>{ind.name}</h2>
+          <p class="industry__hook">{ind.hook}</p>
+        </header>
+
+        <div class="industry__grid">
+          <div class="industry__scene" data-reveal>
+            <p class="industry__label"><Icon name="clock" size={16} />{u.labels.scene}</p>
+            <p class="industry__story">{ind.scene}</p>
+          </div>
+
+          <div class="industry__problems" data-reveal style="--d:1">
+            <p class="industry__label industry__label--warn">{u.labels.problems}</p>
+            <ul role="list">
+              {ind.problems.map((p) => (
+                <li><strong>{p.title}</strong><span>{p.text}</span></li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="industry__build" data-reveal style="--d:2">
+            <p class="industry__label industry__label--ok">{u.labels.improvements}</p>
+            <ul role="list">
+              {ind.improvements.map((imp) => (
+                <li>
+                  <a href={L(routes.service(imp.service))}>
+                    <span class="industry__icon"><Icon name={svc(imp.service).icon} size={18} /></span>
+                    <span>
+                      {imp.text}
+                      <small>{svc(imp.service).navName}</small>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {ind.note && <p class="industry__note"><Icon name="shield" size={16} />{ind.note}</p>}
+          </div>
+        </div>
+
+        <div class="industry__start" data-reveal>
+          <p><span>{u.labels.start}</span>{ind.start}</p>
+          <a href={L(contactWithInterest('not-sure'))} class="btn btn--dark">{ui.cta.discuss}<Icon name="arrow" /></a>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section section--tight section--line">
+    <div class="container other" data-reveal>
+      <div>
+        <h2 class="h3">{u.other.title}</h2>
+        <p>{u.other.text}</p>
+      </div>
+      <a href={L(routes.contact)} class="btn btn--primary">{ui.cta.opportunity}<Icon name="arrow" /></a>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={u.cta.title} text={u.cta.text} />
+</BaseLayout>
+
+<style>
+  .jump {
+    position: sticky;
+    top: var(--header-offset);
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .jump ul {
+    display: flex;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0.75rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jump a {
+    display: block;
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  }
+  .jump a:hover {
+    color: var(--white);
+    background: var(--navy-850);
+    border-color: var(--navy-850);
+  }
+  .industry {
+    scroll-margin-top: calc(var(--header-offset) + 60px);
+  }
+  .industry__head {
+    max-width: 780px;
+    margin-bottom: 2.5rem;
+  }
+  .industry__num {
+    display: block;
+    margin-bottom: 1rem;
+    color: var(--blue-700);
+    font-weight: 700;
+  }
+  .industry__hook {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .industry__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 1000px) {
+    .industry__grid {
+      grid-template-columns: 1.05fr 1fr 1.1fr;
+    }
+  }
+  .industry__grid > div {
+    padding: 1.75rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    background: var(--white);
+  }
+  .industry__scene {
+    background: linear-gradient(160deg, var(--navy-800), var(--navy-900)) !important;
+    border-color: rgba(54, 200, 239, 0.2) !important;
+    color: var(--d-text);
+  }
+  .industry__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.1rem;
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-400);
+  }
+  .industry__label--warn {
+    color: #a2492a;
+  }
+  .industry__label--ok {
+    color: var(--teal-600);
+  }
+  .industry__story {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #d6e2ef;
+  }
+  .industry__problems ul,
+  .industry__build ul {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .industry__problems li {
+    display: grid;
+    gap: 0.2rem;
+    padding-left: 1rem;
+    border-left: 2px solid #f0c3b3;
+  }
+  .industry__problems strong {
+    font-family: var(--font-display);
+    font-size: 1.02rem;
+  }
+  .industry__problems span {
+    font-size: 0.94rem;
+    color: var(--muted);
+  }
+  .industry__build a {
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 0.8rem;
+    align-items: start;
+    padding: 0.6rem;
+    margin: -0.6rem;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 550;
+    line-height: 1.45;
+    transition: background-color 0.2s;
+  }
+  .industry__build a:hover {
+    background: var(--pale);
+  }
+  .industry__build small {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--blue-700);
+  }
+  .industry__icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: var(--blue-700);
+    background: linear-gradient(140deg, rgba(33, 159, 232, 0.12), rgba(32, 205, 184, 0.12));
+  }
+  .industry__note {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  .industry__note :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--teal-600);
+  }
+  .industry__start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(120deg, rgba(33, 159, 232, 0.08), rgba(32, 205, 184, 0.08));
+    border: 1px solid rgba(33, 159, 232, 0.18);
+  }
+  .industry__start p {
+    max-width: 70ch;
+    font-weight: 550;
+  }
+  .industry__start p span {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+    margin-bottom: 0.2rem;
+  }
+  .other {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .other p {
+    margin-top: 0.6rem;
+    max-width: 68ch;
+    color: var(--ink-2);
+  }
+</style>

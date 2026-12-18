@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pages, ui } = getContent(locale);
+const L = (p: string) => localizePath(p, locale);
+const n = pages.notFound;
+const links = [
+  { href: routes.services, label: ui.nav.allServices },
+  { href: routes.useCases, label: ui.nav.useCases },
+  { href: routes.faq, label: ui.nav.faq },
+  { href: routes.contact, label: ui.nav.contact },
+];
+---
+<BaseLayout title={n.meta.title} description={n.meta.description} locale={locale} path="/404" noindex>
+  {locale === 'en' && (
+    /* Hosts serve this one 404 file for every missing URL: send Macedonian URLs to the Macedonian version. */
+    <script is:inline>if (location.pathname.indexOf('/mk/') === 0 && location.pathname.indexOf('/mk/404') !== 0) location.replace('/mk/404');</script>
+  )}
+  <section class="nf dark">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container container--narrow nf__inner">
+      <p class="eyebrow">{n.eyebrow}</p>
+      <h1 class="h1">{n.title}</h1>
+      <p class="lead">{n.text}</p>
+      <ul role="list" class="nf__links">
+        {links.map((l) => <li><a href={L(l.href)} class="btn btn--ghost">{l.label}</a></li>)}
+      </ul>
+      <a href={L('/')} class="btn btn--primary btn--lg">{n.home}<Icon name="arrow" /></a>
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .nf { position: relative; overflow: hidden; min-height: 80vh; display: grid; align-items: center; padding: calc(var(--header-offset) + 4rem) 0 5rem; }
+  .nf__inner { position: relative; }
+  .nf .eyebrow { margin-bottom: 1.25rem; }
+  .nf .lead { margin-top: 1.25rem; }
+  .nf__links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 2rem 0; padding: 0; }
+</style>

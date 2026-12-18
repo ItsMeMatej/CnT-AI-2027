@@ -1,0 +1,450 @@
+---
+/**
+ * Consultation / enquiry form.
+ *
+ * Delivery:
+ *  • Supabase configured (PUBLIC_SUPABASE_URL + PUBLIC_SUPABASE_PUBLISHABLE_KEY at build time)
+ *    → the enquiry is inserted into `website_enquiries`. Success is shown ONLY after the
+ *      database confirms the insert.
+ *  • Not configured → honest fallback: the visitor's email app opens with the message
+ *    prepared, and the page says exactly that. Never a fake "sent" message.
+ */
+import Icon from './Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+import { site, isSupabaseConfigured } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { ui, pages } = getContent(locale);
+const f = ui.form;
+const mode = isSupabaseConfigured ? 'supabase' : 'mailto';
+const c = site.campaign;
+---
+<div class="cform card" id="enquiry">
+  <div class="cform__head">
+    <h2 class="h3">{f.heading}</h2>
+    <p class="muted">{f.sub}</p>
+  </div>
+
+  <form
+    class="cform__form"
+    novalidate
+    data-contact-form
+    data-mode={mode}
+    data-table={site.enquiries.table}
+    data-email={site.contact.email}
+    data-subject={f.mailto.subject}
+    data-labels={JSON.stringify(f.mailto.labels)}
+    data-errors={JSON.stringify(f.errors)}
+    data-failures={JSON.stringify(f.failure)}
+    data-submitting={f.submitting}
+    data-campaign-id={c.enabled ? c.id : ''}
+    data-campaign-start={c.startsAt}
+    data-campaign-end={c.endsAt}
+    method="post"
+  >
+    <p class="cform__summary field-error" role="alert" data-summary></p>
+
+    <p class="cform__offer" data-offer-note hidden>
+      <Icon name="sparkle" size={16} />
+      <span>{f.offerNote.replace('{date}', pages.campaign.deadline)}</span>
+    </p>
+
+    <div class="cform__grid">
+      <div class="field">
+        <label for="cf-name">{f.name}</label>
+        <input class="input" id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
+        <p class="field-error" id="cf-name-err" data-err="name"></p>
+      </div>
+      <div class="field">
+        <label for="cf-email">{f.email}</label>
+        <input class="input" id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254" aria-describedby="cf-email-err" />
+        <p class="field-error" id="cf-email-err" data-err="email"></p>
+      </div>
+      <div class="field">
+        <label for="cf-company">{f.company}</label>
+        <input class="input" id="cf-company" name="company" type="text" autocomplete="organization" maxlength="160" />
+      </div>
+      <div class="field">
+        <label for="cf-phone">{f.phone}</label>
+        <input class="input" id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" />
+      </div>
+    </div>
+
+    <fieldset class="field cform__interests" aria-describedby="cf-int-hint">
+      <legend>{f.interestsLegend}</legend>
+      <p class="cform__hint" id="cf-int-hint">{f.interestsHint}</p>
+      <div class="chips">
+        {f.interests.map((opt) => (
+          <label class="chip">
+            <input type="checkbox" name="interests" value={opt.value} />
+            <span><Icon name="check" size={14} />{opt.label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label for="cf-message">{f.message}</label>
+      <textarea class="input" id="cf-message" name="message" rows="5" required maxlength="5000" placeholder={f.messagePlaceholder} aria-describedby="cf-message-err"></textarea>
+      <p class="field-error" id="cf-message-err" data-err="message"></p>
+    </div>
+
+    <!-- Spam trap: real visitors never see or fill this. -->
+    <div class="cform__trap" aria-hidden="true">
+      <label for="cf-website">{f.honeypotLabel}</label>
+      <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="cform__submit">
+      <button type="submit" class="btn btn--primary btn--lg" data-submit>
+        <span data-submit-label>{f.submit}</span><Icon name="arrow" />
+      </button>
+      <p class="cform__privacy">
+        {f.privacyNote} <a class="text-link" href={localizePath(routes.privacy, locale)}>{f.privacyLink}</a>.
+      </p>
+    </div>
+  </form>
+
+  <noscript>
+    <p class="cform__noscript">{f.noscript} <a class="text-link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a> · <a class="text-link" href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></p>
+  </noscript>
+
+  <div class="cform__status" data-status="success" hidden tabindex="-1">
+    <span class="cform__status-icon cform__status-icon--ok"><Icon name="check" size={26} /></span>
+    <h3 class="h3">{f.success.title}</h3>
+    <p>{f.success.body}</p>
+  </div>
+  <div class="cform__status" data-status="mailto" hidden tabindex="-1">
+    <span class="cform__status-icon"><Icon name="mail" size={26} /></span>
+    <h3 class="h3">{f.mailto.title}</h3>
+    <p>{f.mailto.body}</p>
+    <p class="cform__direct">
+      <a class="text-link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      <a class="text-link" href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+    </p>
+  </div>
+  <div class="cform__status cform__status--error" data-status="error" hidden tabindex="-1" role="alert">
+    <h3 class="h4">{f.failure.title}</h3>
+    <p data-error-text>{f.failure.body}</p>
+    <p class="cform__direct">
+      <a class="text-link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+      <a class="text-link" href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const root = form.closest('.cform') as HTMLElement;
+    const errors = JSON.parse(form.dataset.errors ?? '{}') as Record<string, string>;
+    const failures = JSON.parse(form.dataset.failures ?? '{}') as Record<string, string>;
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]');
+    const label = form.querySelector<HTMLElement>('[data-submit-label]');
+    const originalLabel = label?.textContent ?? '';
+    let inFlight = false;
+
+    const status = (name: string) => root.querySelector<HTMLElement>(`[data-status="${name}"]`);
+    const show = (name: string | null, hideForm: boolean) => {
+      root.querySelectorAll<HTMLElement>('[data-status]').forEach((el) => (el.hidden = el.dataset.status !== name));
+      form.hidden = hideForm;
+      if (!name) return;
+      const el = status(name);
+      el?.focus();
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    // Pre-select interests from ?interest=… and detect a live campaign from ?offer=…
+    const params = new URLSearchParams(location.search);
+    params.getAll('interest').forEach((v) => {
+      const box = form.querySelector<HTMLInputElement>(`input[name="interests"][value="${CSS.escape(v)}"]`);
+      if (box) box.checked = true;
+    });
+    const now = Date.now();
+    const campaignLive =
+      !!form.dataset.campaignId &&
+      now >= Date.parse(form.dataset.campaignStart ?? '') &&
+      now < Date.parse(form.dataset.campaignEnd ?? '');
+    const campaign = campaignLive && params.get('offer') === form.dataset.campaignId ? form.dataset.campaignId : '';
+    if (campaign) root.querySelector<HTMLElement>('[data-offer-note]')?.removeAttribute('hidden');
+
+    const setError = (key: string, msg: string) => {
+      const out = form.querySelector<HTMLElement>(`[data-err="${key}"]`);
+      if (out) out.textContent = msg;
+      form.querySelector<HTMLElement>(`[name="${key}"]`)?.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+
+    const validate = () => {
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      const message = String(data.get('message') ?? '').trim();
+      const checks: [string, boolean][] = [
+        ['name', name.length >= 2],
+        ['email', /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)],
+        ['message', message.length >= 10],
+      ];
+      const bad: string[] = [];
+      for (const [key, ok] of checks) {
+        setError(key, ok ? '' : errors[key]);
+        if (!ok) bad.push(key);
+      }
+      const summary = form.querySelector<HTMLElement>('[data-summary]');
+      if (summary) summary.textContent = bad.length ? errors.summary : '';
+      return bad;
+    };
+
+    form.addEventListener('input', (e) => {
+      const target = e.target as HTMLInputElement;
+      const out = form.querySelector<HTMLElement>(`[data-err="${target.name}"]`);
+      if (out?.textContent) validate();
+    });
+
+    const labelFor = (value: string) =>
+      form.querySelector<HTMLInputElement>(`input[name="interests"][value="${CSS.escape(value)}"]`)?.closest('label')?.textContent?.trim() ?? value;
+
+    const setBusy = (busy: boolean) => {
+      inFlight = busy;
+      if (btn) {
+        btn.disabled = busy;
+        btn.setAttribute('aria-busy', String(busy));
+      }
+      if (label) label.textContent = busy ? (form.dataset.submitting ?? '…') : originalLabel;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (inFlight) return; // prevents accidental double submissions
+      const bad = validate();
+      if (bad.length) {
+        form.querySelector<HTMLElement>(`[name="${bad[0]}"]`)?.focus();
+        return;
+      }
+      const data = new FormData(form);
+      if (String(data.get('website') ?? '')) return; // spam trap filled → silently ignore
+
+      const slugs = data.getAll('interests').map(String);
+      const enquiry = {
+        name: String(data.get('name') ?? ''),
+        email: String(data.get('email') ?? ''),
+        company: String(data.get('company') ?? ''),
+        phone: String(data.get('phone') ?? ''),
+        service_interest: slugs.join(', '),
+        message: String(data.get('message') ?? ''),
+        source_page: (location.pathname + location.search).slice(0, 300),
+        campaign,
+        locale: document.documentElement.lang,
+      };
+
+      if (form.dataset.mode !== 'supabase') {
+        // No database configured: hand over to the visitor's email app, honestly.
+        const lb = JSON.parse(form.dataset.labels ?? '{}') as Record<string, string>;
+        const lines = [
+          `${lb.name}: ${enquiry.name}`,
+          `${lb.email}: ${enquiry.email}`,
+          enquiry.company ? `${lb.company}: ${enquiry.company}` : '',
+          enquiry.phone ? `${lb.phone}: ${enquiry.phone}` : '',
+          slugs.length ? `${lb.interests}: ${slugs.map(labelFor).join('; ')}` : '',
+          campaign ? `${lb.offer}: ${campaign}` : '',
+          '',
+          enquiry.message,
+        ].filter((l, i, arr) => l !== '' || i === arr.length - 2);
+        const subject = `${form.dataset.subject}${enquiry.company ? ` — ${enquiry.company}` : ''}`;
+        window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+        show('mailto', false);
+        return;
+      }
+
+      setBusy(true);
+      show(null, false);
+      try {
+        const { submitEnquiry } = await import('../lib/enquiries');
+        const result = await submitEnquiry(enquiry, form.dataset.table);
+        if (result.ok) {
+          form.reset();
+          show('success', true);
+          window.dispatchEvent(new CustomEvent('cnt:enquiry-submitted', { detail: { campaign, interests: slugs } }));
+        } else {
+          const text = root.querySelector<HTMLElement>('[data-error-text]');
+          if (text) text.textContent = failures[result.reason] ?? failures.body;
+          show('error', false);
+        }
+      } catch {
+        show('error', false);
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+</script>
+
+<style>
+  .cform__offer {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.25rem;
+    padding: 0.8rem 1rem;
+    border-radius: 14px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: linear-gradient(120deg, rgba(54, 200, 239, 0.12), rgba(32, 205, 184, 0.12));
+    border: 1px solid rgba(54, 200, 239, 0.35);
+  }
+  .cform__offer[hidden] {
+    display: none;
+  }
+  .cform__offer :global(svg) {
+    flex: none;
+    color: var(--blue-600);
+  }
+
+  .cform {
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-xl);
+  }
+  .cform__head {
+    margin-bottom: 1.75rem;
+  }
+  .cform__head p {
+    margin-top: 0.4rem;
+  }
+  .cform__form {
+    display: grid;
+    gap: 1.4rem;
+  }
+  .cform__summary:empty {
+    display: none;
+  }
+  .cform__grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .cform__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+  }
+  .cform__hint {
+    font-size: 0.87rem;
+    color: var(--muted);
+    margin-top: -0.2rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+  }
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.95rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--white);
+    font-size: 0.92rem;
+    font-weight: 550;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .chip span :global(svg) {
+    width: 0;
+    opacity: 0;
+    transition: width 0.2s var(--ease), opacity 0.2s;
+  }
+  .chip:hover span {
+    border-color: var(--blue-500);
+  }
+  .chip input:checked + span {
+    background: var(--navy-850);
+    border-color: var(--navy-850);
+    color: var(--white);
+  }
+  .chip input:checked + span :global(svg) {
+    width: 14px;
+    opacity: 1;
+    color: var(--cyan-400);
+  }
+  .chip input:focus-visible + span {
+    outline: 3px solid var(--cyan-400);
+    outline-offset: 2px;
+  }
+  .cform__trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform__submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .cform__privacy {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 34ch;
+  }
+  .cform__noscript {
+    margin-top: 1rem;
+  }
+  .cform__status {
+    padding: 1rem 0 0.5rem;
+  }
+  .cform__status:focus {
+    outline: none;
+  }
+  .cform__status p {
+    margin-top: 0.6rem;
+    color: var(--ink-2);
+  }
+  .cform__status-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1.25rem;
+    border-radius: 16px;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .cform__status--error {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: var(--radius);
+    background: #fff4f2;
+    border: 1px solid #f2c6bf;
+  }
+  .cform__direct {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-weight: 600;
+  }
+</style>

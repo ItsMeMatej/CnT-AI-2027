@@ -1,0 +1,301 @@
+---
+/**
+ * Business efficiency self-check. Six yes/no questions → likely "leaks" and a
+ * suggested starting system. Runs entirely in the browser; nothing is sent or stored.
+ * Without JavaScript the questions are still readable and the CTA still works.
+ */
+import Icon from './Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home } = getContent(locale);
+const a = home.assessment;
+const contact = localizePath(routes.contact, locale);
+---
+<div class="as" data-assessment data-contact={contact}>
+  <div class="as__intro" data-reveal>
+    <p class="eyebrow">{a.eyebrow}</p>
+    <h2 class="h2" id="assessment-title">{a.title}</h2>
+    <p class="lead">{a.lead}</p>
+    <p class="as__note"><Icon name="shield" size={16} />{a.note}</p>
+  </div>
+
+  <div class="as__panel card card--elevated" data-reveal style="--d:1">
+    <div class="as__progress" aria-hidden="true"><span data-bar></span></div>
+    <p class="as__count" aria-live="polite" data-count-label data-template={a.progress}>{a.progress.replace('{n}', '0').replace('{total}', String(a.questions.length))}</p>
+
+    <ol class="as__qs" role="list">
+      {a.questions.map((q, i) => (
+        <li class="as__q" data-q={i} data-leak={q.leakIf} data-area={q.area}>
+          <fieldset>
+            <legend>{q.q}</legend>
+            <div class="as__opts">
+              <label><input type="radio" name={`as-${i}`} value="yes" /><span>{a.yes}</span></label>
+              <label><input type="radio" name={`as-${i}`} value="no" /><span>{a.no}</span></label>
+            </div>
+          </fieldset>
+        </li>
+      ))}
+    </ol>
+
+    <div class="as__result" data-result hidden tabindex="-1">
+      <h3 class="h3" data-result-title data-tpl={a.resultTitle} data-none={a.resultTitleNone}></h3>
+      <p class="as__result-text" data-result-text data-text={a.resultText} data-none={a.resultTextNone}></p>
+      <ul class="as__areas" role="list" data-areas>
+        {Object.entries(a.areas).map(([key, v]) => (
+          <li data-area-item={key} hidden>
+            <span class="as__area-icon"><Icon name="target" size={18} /></span>
+            <span><strong>{v.title}</strong><small>{v.text}</small></span>
+          </li>
+        ))}
+      </ul>
+      <div class="btn-row btn-row--stack-sm as__actions">
+        <a href={contact} class="btn btn--primary" data-result-cta>{a.cta}<Icon name="arrow" /></a>
+        <button type="button" class="btn btn--ghost" data-reset>{a.reset}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-assessment]').forEach((root) => {
+    const qs = Array.from(root.querySelectorAll<HTMLElement>('[data-q]'));
+    const bar = root.querySelector<HTMLElement>('[data-bar]');
+    const countLabel = root.querySelector<HTMLElement>('[data-count-label]');
+    const result = root.querySelector<HTMLElement>('[data-result]');
+    const title = root.querySelector<HTMLElement>('[data-result-title]');
+    const text = root.querySelector<HTMLElement>('[data-result-text]');
+    const cta = root.querySelector<HTMLAnchorElement>('[data-result-cta]');
+    const contact = root.dataset.contact ?? '/contact';
+
+    const update = () => {
+      const answered = qs.filter((q) => q.querySelector('input:checked'));
+      const n = answered.length;
+      if (bar) bar.style.width = `${(n / qs.length) * 100}%`;
+      if (countLabel) countLabel.textContent = (countLabel.dataset.template ?? '').replace('{n}', String(n)).replace('{total}', String(qs.length));
+      if (n < qs.length || !result) return;
+
+      // Count leaks, ordered by first appearance (question order = priority).
+      const leaks: string[] = [];
+      let total = 0;
+      for (const q of qs) {
+        const v = (q.querySelector('input:checked') as HTMLInputElement).value;
+        if (v === q.dataset.leak) {
+          total++;
+          if (!leaks.includes(q.dataset.area!)) leaks.push(q.dataset.area!);
+        }
+      }
+      if (title) title.textContent = total ? (title.dataset.tpl ?? '').replace('{n}', String(total)) : (title.dataset.none ?? '');
+      if (text) text.textContent = total ? (text.dataset.text ?? '') : (text.dataset.none ?? '');
+      root.querySelectorAll<HTMLElement>('[data-area-item]').forEach((li) => {
+        li.hidden = !leaks.includes(li.dataset.areaItem!);
+        li.style.order = String(leaks.indexOf(li.dataset.areaItem!));
+      });
+      if (cta) cta.href = leaks.length ? `${contact}?${leaks.map((l) => `interest=${encodeURIComponent(l)}`).join('&')}#enquiry` : contact;
+      const wasHidden = result.hidden;
+      result.hidden = false;
+      if (wasHidden) result.focus({ preventScroll: true });
+    };
+
+    root.addEventListener('change', update);
+    root.querySelector('[data-reset]')?.addEventListener('click', () => {
+      root.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((i) => (i.checked = false));
+      if (result) result.hidden = true;
+      update();
+      root.querySelector<HTMLInputElement>('input[type=radio]')?.focus();
+    });
+  });
+</script>
+
+<style>
+  .as {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .as {
+      grid-template-columns: 0.85fr 1.15fr;
+    }
+    .as__intro {
+      position: sticky;
+      top: calc(var(--header-offset) + 2rem);
+    }
+  }
+  .as__intro .lead {
+    margin-top: 1.1rem;
+  }
+  .as__intro .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+  .as__note {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-top: 1.4rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .as__note :global(svg) {
+    color: var(--teal-600);
+  }
+  .as__progress {
+    height: 6px;
+    border-radius: 6px;
+    background: var(--pale-2);
+    overflow: hidden;
+  }
+  .as__progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--grad);
+    transition: width 0.5s var(--ease);
+  }
+  .as__count {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .as__qs {
+    display: grid;
+    gap: 0.6rem;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .as__q fieldset {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+    display: grid;
+    gap: 0.75rem;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  @media (min-width: 640px) {
+    .as__q fieldset {
+      grid-template-columns: 1fr auto;
+      align-items: center;
+    }
+  }
+  .as__q:has(input:checked) fieldset {
+    border-color: rgba(33, 159, 232, 0.35);
+    box-shadow: 0 0 0 3px rgba(33, 159, 232, 0.06);
+  }
+  .as__q legend {
+    float: left;
+    padding: 0;
+    font-weight: 600;
+    font-size: 0.97rem;
+    line-height: 1.4;
+  }
+  .as__opts {
+    display: flex;
+    gap: 0.4rem;
+  }
+  .as__opts label {
+    position: relative;
+    cursor: pointer;
+  }
+  .as__opts input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+  .as__opts span {
+    display: inline-block;
+    min-width: 64px;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    border: 1.5px solid var(--line-strong);
+    background: #fff;
+    transition: all 0.2s var(--ease);
+  }
+  .as__opts label:hover span {
+    border-color: var(--blue-500);
+  }
+  .as__opts input:checked + span {
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    border-color: transparent;
+    box-shadow: 0 6px 16px -8px rgba(54, 200, 239, 0.8);
+  }
+  .as__opts input:focus-visible + span {
+    outline: 3px solid var(--cyan-400);
+    outline-offset: 2px;
+  }
+  .as__result {
+    margin-top: 1.5rem;
+    padding: 1.4rem;
+    border-radius: 18px;
+    background:
+      radial-gradient(80% 100% at 100% 0%, rgba(54, 200, 239, 0.12), transparent 60%),
+      var(--pale);
+    border: 1px solid rgba(33, 159, 232, 0.2);
+    animation: as-in 0.6s var(--ease);
+  }
+  .as__result:focus {
+    outline: none;
+  }
+  @keyframes as-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  .as__result-text {
+    margin-top: 0.5rem;
+    color: var(--ink-2);
+  }
+  .as__areas {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .as__areas li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.7rem 0.85rem;
+    border-radius: 12px;
+    background: #fff;
+    border: 1px solid var(--line);
+  }
+  .as__areas li:first-child:not([hidden]) {
+    border-color: rgba(33, 159, 232, 0.4);
+  }
+  .as__areas strong {
+    display: block;
+    font-family: var(--font-display);
+  }
+  .as__areas small {
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+  .as__area-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    color: var(--blue-700);
+    background: linear-gradient(140deg, rgba(33, 159, 232, 0.12), rgba(32, 205, 184, 0.14));
+  }
+  .as__actions {
+    margin-top: 1.25rem;
+  }
+</style>

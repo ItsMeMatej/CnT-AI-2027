@@ -1,0 +1,1071 @@
+---
+/**
+ * Homepage — 12 sections:
+ * 1 Hero · 2 Hidden cost (+ self-check) · 3 Review growth (+ New Year offer) · 4 Lead generation
+ * 5 Reactivation · 6 Custom solutions · 7 Proof: real clients, all five owner testimonials
+ * 7b Our promise · 8 How it works · 9 Who we help · 11 FAQ · 12 Final CTA
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import SectionHead from '../components/SectionHead.astro';
+import HeroNetwork from '../components/visuals/HeroNetwork.astro';
+import SeasonalLights from '../components/SeasonalLights.astro';
+import Assessment from '../components/Assessment.astro';
+import ResultHighlight from '../components/proof/ResultHighlight.astro';
+import ReviewsVisual from '../components/visuals/ReviewsVisual.astro';
+import SearchCompare from '../components/visuals/SearchCompare.astro';
+import Guarantee from '../components/Guarantee.astro';
+import NewYearPromo from '../components/campaign/NewYearPromo.astro';
+import LeadJourneyVisual from '../components/visuals/LeadJourneyVisual.astro';
+import ReactivationVisual from '../components/visuals/ReactivationVisual.astro';
+import Promises from '../components/Promises.astro';
+import CapacityNotice from '../components/CapacityNotice.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import ProofTiles from '../components/cases/ProofTiles.astro';
+import TestimonialWall from '../components/cases/TestimonialWall.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes, contactWithInterest } from '../i18n/routes';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { home: h, ui, faq, pages, caseStudies: cs } = getContent(locale);
+const L = (p: string) => localizePath(p, locale);
+const allFaqs = faq.categories.flatMap((c) => c.items);
+const homeFaqs = h.faq.ids.map((id) => allFaqs.find((f) => f.id === id)).filter((f): f is (typeof allFaqs)[number] => Boolean(f));
+const problemIcons = ['star', 'clock', 'send', 'database', 'layers', 'chat'] as const;
+const strip = (s: string) => s.replace(/<[^>]+>/g, '');
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'CnT AI',
+    url: `${site.url}${localizePath('/', locale)}`,
+    inLanguage: locale,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: homeFaqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: strip(f.a) } })),
+  },
+];
+---
+<BaseLayout title={h.meta.title} description={h.meta.description} locale={locale} path="/" rawTitle jsonLd={jsonLd}>
+  <!-- 1 ── HERO ──────────────────────────────────────────────────────── -->
+  <section class="hero dark">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="gridlines" aria-hidden="true"></div>
+    <div class="hero__arc" aria-hidden="true"></div>
+    <SeasonalLights />
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow hero__eyebrow">{h.hero.eyebrow}</p>
+        <h1 class="h1 hero__title">
+          {h.hero.titleA}
+          <span class="grad-text">{h.hero.titleB}</span>
+        </h1>
+        <p class="lead hero__lead">{h.hero.lead}</p>
+        <div class="btn-row btn-row--stack-sm hero__actions">
+          <a href={L(routes.contact)} class="btn btn--primary btn--lg">{ui.cta.consultation}<Icon name="arrow" /></a>
+          <a href="#assessment" class="btn btn--ghost btn--lg">{ui.cta.selfCheck}</a>
+        </div>
+        <ul class="hero__reassure" role="list">
+          {ui.reassurance.map((r) => <li><Icon name="check" size={16} />{r}</li>)}
+        </ul>
+      </div>
+      <div class="hero__visual">
+        <HeroNetwork label={h.hero.visualLabel} nodes={h.hero.nodes} toasts={h.hero.toasts} />
+      </div>
+    </div>
+    <div class="container">
+      <ul class="hero__stats" role="list" data-stagger>
+        {h.hero.stats.map((s, i) => (
+          <li>
+            {i === 0 ? (
+              <strong class="hero__stat-v" data-count="260" data-suffix="+">{s.value}</strong>
+            ) : (
+              <strong class="hero__stat-v">{s.value}</strong>
+            )}
+            <span>{s.label}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 2 ── THE HIDDEN COST ───────────────────────────────────────────── -->
+  <section class="section section--tight gtee-band" aria-label={pages.guarantee.eyebrow}>
+    <div class="container">
+      <Guarantee locale={locale} />
+    </div>
+  </section>
+
+  <section class="section section--pale" aria-labelledby="problems-title">
+    <div class="deco deco--grid" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={h.problems.eyebrow} title={h.problems.title} lead={h.problems.lead} id="problems-title" />
+      <ul role="list" class="leaks" data-stagger>
+        {h.problems.items.map((p, i) => (
+          <li class="leak card card--hover">
+            <span class="icon-badge"><Icon name={problemIcons[i]} /></span>
+            <h3 class="h4 leak__title">{p.title}</h3>
+            <p class="leak__text">{p.text}</p>
+            <p class="leak__cost"><Icon name="x" size={16} />{p.cost}</p>
+            <a class="leak__link link-arrow" href={L(routes.service(p.service as any))}>{ui.common.fixThis}<Icon name="arrow" /></a>
+          </li>
+        ))}
+      </ul>
+      <div class="urgency dark" data-reveal>
+        <span class="urgency__icon" aria-hidden="true"><Icon name="hourglass" size={26} /></span>
+        <div>
+          <p class="urgency__title">{h.problems.urgency.title}</p>
+          <p class="urgency__text">{h.problems.urgency.text}</p>
+        </div>
+        <a href="#assessment" class="btn btn--primary">{ui.cta.findMissing}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b ── SELF-CHECK ───────────────────────────────────────────────── -->
+  <section class="section" id="assessment" aria-labelledby="assessment-title">
+    <div class="deco deco--dots" aria-hidden="true"></div>
+    <div class="container">
+      <Assessment locale={locale} />
+    </div>
+  </section>
+
+  <!-- 3 ── REVIEW GROWTH (FLAGSHIP) ──────────────────────────────────── -->
+  <section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+    <div class="deco deco--light" aria-hidden="true"></div>
+    <div class="deco deco--rings" aria-hidden="true"></div>
+    <div class="container">
+      <div class="reviews__hero">
+        <div class="reviews__intro">
+          <SectionHead eyebrow={h.reviews.eyebrow} title={h.reviews.title} lead={h.reviews.lead} id="reviews-title" />
+          <p class="reviews__problem" data-reveal>{h.reviews.problem}</p>
+          <div class="btn-row btn-row--stack-sm reviews__actions" data-reveal>
+            <a href={L(contactWithInterest('review-automation'))} class="btn btn--primary btn--lg">{h.reviews.cta}<Icon name="arrow" /></a>
+            <a href={L(routes.service('review-automation'))} class="btn btn--ghost btn--lg">{h.reviews.more}</a>
+          </div>
+        </div>
+        <div class="reviews__compare">
+          <SearchCompare locale={locale} />
+        </div>
+      </div>
+
+      <ResultHighlight locale={locale} id="gym-reviews" />
+
+      <div class="reviews__gtee">
+        <Guarantee locale={locale} href={contactWithInterest('review-automation')} />
+      </div>
+
+      <div class="reviews__flow">
+        <ReviewsVisual locale={locale} steps={h.reviews.steps} />
+      </div>
+
+      <div class="reviews__detail">
+        <div data-reveal>
+          <ul class="checklist reviews__benefits">{h.reviews.benefits.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div class="reviews__notes" data-stagger>
+          <p class="reviews__note"><Icon name="target" size={20} /><span>{h.reviews.target}</span></p>
+          <p class="reviews__note reviews__note--ethics"><Icon name="shield" size={20} /><span>{h.reviews.ethics}</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <NewYearPromo locale={locale} />
+
+  <!-- 4 ── LEAD GENERATION ───────────────────────────────────────────── -->
+  <section class="section section--pale" id="leads" aria-labelledby="leads-title">
+    <div class="deco deco--grid deco--grid-right" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={h.leads.eyebrow} title={h.leads.title} lead={h.leads.lead} id="leads-title" />
+      <p class="sub-title" data-reveal>{h.leads.journeyTitle}</p>
+      <LeadJourneyVisual locale={locale} steps={h.leads.journey} />
+
+      <div class="leads__grid">
+        <article class="card card--elevated leads__bot" data-reveal>
+          <p class="tag"><Icon name="chat" size={15} />{h.leads.chatbotTitle}</p>
+          <ul class="leads__caps" role="list">
+            {h.leads.chatbot.map((c) => <li><Icon name="check" size={16} />{c}</li>)}
+          </ul>
+        </article>
+        <div class="leads__side">
+          <article class="card leads__follow" data-reveal style="--d:1">
+            <p class="tag"><Icon name="send" size={15} />{h.leads.followTitle}</p>
+            <ul class="checklist">{h.leads.follow.map((f) => <li>{f}</li>)}</ul>
+          </article>
+          <ul class="leads__outcomes" role="list" data-stagger>
+            {h.leads.outcomes.map((o) => <li><Icon name="trending" size={16} />{o}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <blockquote class="statement" data-reveal>
+        <p>{h.leads.quote}</p>
+      </blockquote>
+      <div class="btn-row btn-row--stack-sm section-actions section-actions--center" data-reveal>
+        <a href={L(contactWithInterest('ai-chatbots'))} class="btn btn--primary btn--lg">{h.leads.cta}<Icon name="arrow" /></a>
+        <a href={L(routes.service('ai-chatbots'))} class="btn btn--ghost btn--lg">{ui.cta.howItWorks}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 ── REACTIVATION ──────────────────────────────────────────────── -->
+  <section class="section" id="reactivation" aria-labelledby="reactivation-title">
+    <div class="deco deco--rings deco--rings-left" aria-hidden="true"></div>
+    <div class="container">
+      <div class="react__head">
+        <SectionHead eyebrow={h.reactivation.eyebrow} title={h.reactivation.title} lead={h.reactivation.lead} id="reactivation-title" />
+        <p class="react__q" data-reveal><span>{h.reactivation.question}</span></p>
+      </div>
+      <ReactivationVisual locale={locale} />
+      <ul class="grid grid--3 react__why" role="list" data-stagger>
+        {h.reactivation.why.map((w, i) => (
+          <li class="card card--hover">
+            <span class="react__n mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="h4">{w.title}</h3>
+            <p>{w.text}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="react__foot" data-reveal>
+        <p class="react__respect"><Icon name="shield" size={18} />{h.reactivation.respect}</p>
+        <a href={L(contactWithInterest('lead-reactivation'))} class="btn btn--dark btn--lg">{h.reactivation.cta}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 ── CUSTOM SOLUTIONS ──────────────────────────────────────────── -->
+  <section class="section dark custom" id="custom" aria-labelledby="custom-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="gridlines" aria-hidden="true"></div>
+    <div class="container">
+      <div class="custom__top">
+        <SectionHead eyebrow={h.custom.eyebrow} title={h.custom.title} lead={h.custom.lead} id="custom-title" />
+        <div data-reveal>
+          <p class="sub-title">{h.custom.examplesTitle}</p>
+          <ul class="chips" role="list">
+            {h.custom.examples.map((e) => <li>{e}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="vs" role="table" aria-label={`${h.custom.compare.manualTitle} / ${h.custom.compare.autoTitle}`}>
+        <div class="vs__head" role="row">
+          <span role="columnheader" class="vs__col vs__col--m"><Icon name="clock" size={18} />{h.custom.compare.manualTitle}</span>
+          <span role="columnheader" class="vs__col vs__col--a"><Icon name="bolt" size={18} />{h.custom.compare.autoTitle}</span>
+        </div>
+        {h.custom.compare.rows.map((r, i) => (
+          <div class="vs__row" role="row" data-reveal style={`--d:${i}`}>
+            <span role="cell" class="vs__m"><Icon name="x" size={16} />{r.manual}</span>
+            <span class="vs__arrow" aria-hidden="true"><Icon name="arrow" size={16} /></span>
+            <span role="cell" class="vs__a"><Icon name="check" size={16} />{r.auto}</span>
+          </div>
+        ))}
+      </div>
+
+      <div class="custom__foot" data-reveal>
+        <p>{h.custom.promise}</p>
+        <a href={L(contactWithInterest('custom-apps'))} class="btn btn--primary btn--lg">{h.custom.cta}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ── PROOF: REAL CLIENTS, IN THEIR OWN WORDS ─────────────────── -->
+  <section class="section proof" id="results" aria-labelledby="proof-title">
+    <div class="deco deco--dots" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={cs.home.eyebrow} title={cs.home.title} lead={cs.home.lead} id="proof-title" center />
+      <div class="proof__stack">
+        <ProofTiles locale={locale} label={cs.home.tilesLabel} />
+        <TestimonialWall locale={locale} />
+        <div class="proof__foot" data-reveal>
+          <p>{cs.home.note}</p>
+          <a href={L(routes.results)} class="btn btn--dark">{cs.home.cta}<Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 ── OUR PROMISE ───────────────────────────────────────────────── -->
+  <section class="section section--pale" id="promise" aria-labelledby="promise-title">
+    <div class="deco deco--light" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={pages.promises.eyebrow} title={pages.promises.title} lead={pages.promises.lead} id="promise-title" center />
+      <Promises locale={locale} />
+      <div class="promise__cap"><CapacityNotice locale={locale} /></div>
+    </div>
+  </section>
+
+  <!-- 8 ── HOW IT WORKS ──────────────────────────────────────────────── -->
+  <section class="section" id="how-it-works" aria-labelledby="process-title">
+    <div class="deco deco--grid" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={h.process.eyebrow} title={h.process.title} lead={h.process.lead} id="process-title" />
+      <ProcessSteps steps={h.process.steps} stepLabel={ui.common.step} highlight={3} badge={h.process.payBadge} />
+      <div class="section-actions" data-reveal>
+        <a href={L(routes.contact)} class="btn btn--dark btn--lg">{ui.cta.consultation}<Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 ── WHO WE HELP ───────────────────────────────────────────────── -->
+  <section class="section dark" id="industries" aria-labelledby="industries-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={h.industries.eyebrow} title={h.industries.title} lead={h.industries.lead} id="industries-title" />
+      <ul class="inds" role="list" data-stagger>
+        {h.industries.items.map((it) => (
+          <li>
+            <a class="ind" href={`${L(routes.useCases)}#${it.id}`}>
+              <span class="ind__icon"><Icon name={it.icon as any} size={22} /></span>
+              <span class="ind__name">{it.name}</span>
+              <span class="ind__win">{it.win}</span>
+              <span class="ind__go" aria-hidden="true"><Icon name="arrowUpRight" size={18} /></span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="ind ind--cta" href={L(routes.useCases)}>
+            <span class="ind__name">{h.industries.cta}</span>
+            <span class="ind__go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11 ── FAQ ──────────────────────────────────────────────────────── -->
+  <section class="section section--pale" aria-labelledby="faq-title">
+    <div class="container faq-split">
+      <div>
+        <SectionHead eyebrow={h.faq.eyebrow} title={h.faq.title} lead={h.faq.lead} id="faq-title">
+          <a href={L(routes.faq)} class="link-arrow faq-split__more">{ui.cta.allFaqs}<Icon name="arrow" /></a>
+        </SectionHead>
+      </div>
+      <div data-reveal><FaqList items={homeFaqs} /></div>
+    </div>
+  </section>
+
+  <!-- 12 ── FINAL CTA ────────────────────────────────────────────────── -->
+  <CtaBand locale={locale} eyebrow={h.final.eyebrow} title={h.final.title} text={h.final.text} />
+</BaseLayout>
+
+<style>
+  /* 1 Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--header-offset) + clamp(2.5rem, 6vw, 4.5rem));
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+    background: var(--grad-navy);
+  }
+  .hero__arc {
+    position: absolute;
+    width: 1100px;
+    height: 1100px;
+    right: -420px;
+    top: -360px;
+    border-radius: 50%;
+    border: 1px solid rgba(54, 200, 239, 0.1);
+    box-shadow: 0 0 0 90px rgba(54, 200, 239, 0.018), 0 0 0 180px rgba(54, 200, 239, 0.012);
+    pointer-events: none;
+  }
+  .hero__grid {
+    position: relative;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+  @media (min-width: 1060px) {
+    .hero__grid {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+  .hero__eyebrow {
+    margin-bottom: 1.4rem;
+  }
+  .hero__title {
+    font-size: clamp(2.4rem, 4.4vw, 3.9rem);
+  }
+  .hero__title .grad-text {
+    display: block;
+  }
+  .hero__lead {
+    margin-top: 1.5rem;
+    max-width: 60ch;
+  }
+  .hero__actions {
+    margin-top: 2.2rem;
+  }
+  .hero__reassure {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.4rem;
+    margin-top: 1.6rem;
+    font-size: 0.92rem;
+    color: var(--d-muted);
+  }
+  .hero__reassure li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .hero__reassure :global(svg) {
+    color: var(--teal-400);
+  }
+  .hero__stats {
+    position: relative;
+    display: grid;
+    gap: 1px;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: rgba(140, 190, 235, 0.14);
+    border: 1px solid rgba(140, 190, 235, 0.14);
+  }
+  @media (min-width: 760px) {
+    .hero__stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .hero__stats li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.2rem 1.4rem;
+    background: rgba(14, 26, 47, 0.88);
+    backdrop-filter: blur(8px);
+  }
+  .hero__stat-v {
+    flex: none;
+    min-width: 3.2ch;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.4vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    background: var(--grad-text-dark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero__stats span {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--d-muted);
+  }
+
+  /* shared */
+  .sub-title {
+    margin: clamp(2rem, 4vw, 3rem) 0 1.25rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue-700);
+  }
+  .dark .sub-title {
+    color: var(--cyan-300);
+  }
+  .section-actions {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .section-actions--center {
+    justify-content: center;
+  }
+
+  /* 2 Hidden cost */
+  .leaks {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 720px) {
+    .leaks {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1080px) {
+    .leaks {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .leak {
+    display: flex;
+    flex-direction: column;
+  }
+  .leak__title {
+    margin-top: 1.1rem;
+  }
+  .leak__text {
+    margin-top: 0.55rem;
+    color: var(--ink-2);
+  }
+  .leak__cost {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #8a2f29;
+  }
+  .leak__cost :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+  }
+  .leak__link {
+    margin-top: auto;
+    padding-top: 1rem;
+    font-size: 0.92rem;
+  }
+  .urgency {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding: clamp(1.5rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(60% 120% at 100% 50%, rgba(54, 200, 239, 0.18), transparent 60%),
+      linear-gradient(120deg, #142844, #111c32);
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 960px) {
+    .urgency {
+      grid-template-columns: auto 1fr auto;
+    }
+  }
+  .urgency > * {
+    min-width: 0;
+  }
+  .urgency__icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    color: var(--cyan-300);
+    background: rgba(54, 200, 239, 0.1);
+    border: 1px solid rgba(54, 200, 239, 0.25);
+  }
+  .urgency__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+  .urgency__text {
+    margin-top: 0.35rem;
+    color: var(--d-muted);
+    font-size: 0.95rem;
+  }
+
+  /* 3 Reviews */
+  .reviews {
+    background:
+      radial-gradient(60% 40% at 50% 0%, rgba(54, 200, 239, 0.1), transparent 70%),
+      linear-gradient(180deg, #fff, #f6fafd);
+  }
+  /* Two-column opening: text left, search-results comparison right. */
+  .reviews__hero {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3rem);
+    align-items: center;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 1024px) {
+    .reviews__hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: clamp(3rem, 5vw, 4.5rem);
+    }
+  }
+  .reviews__intro {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .reviews__intro :global(.section-head) {
+    margin-bottom: 0;
+    text-align: left;
+  }
+  .reviews__actions {
+    margin: 0;
+  }
+  .reviews__compare :global(.sc__frame) {
+    max-width: none;
+  }
+  .reviews__problem {
+    padding: 1.2rem 1.4rem;
+    border-left: 3px solid var(--cyan-400);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: var(--shadow-sm);
+    color: var(--ink-2);
+  }
+  .reviews__gtee {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .reviews__flow {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .reviews__detail {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 960px) {
+    .reviews__detail {
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+    }
+  }
+  .reviews__benefits {
+    display: grid;
+    gap: 0.7rem;
+  }
+  @media (min-width: 640px) {
+    .reviews__benefits {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .reviews__notes {
+    display: grid;
+    gap: 1rem;
+  }
+  .reviews__note {
+    display: flex;
+    gap: 0.8rem;
+    padding: 1.1rem 1.2rem;
+    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-xs);
+    font-size: 0.95rem;
+    color: var(--ink-2);
+  }
+  .reviews__note :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--blue-600);
+  }
+  .reviews__note--ethics :global(svg) {
+    color: var(--teal-600);
+  }
+
+  /* 4 Leads */
+  .leads__grid {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  @media (min-width: 1000px) {
+    .leads__grid {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+  .leads__caps {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+  }
+  @media (min-width: 640px) {
+    .leads__caps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .leads__caps li {
+    display: flex;
+    gap: 0.55rem;
+    align-items: flex-start;
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    font-size: 0.93rem;
+    font-weight: 600;
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  .leads__caps :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--teal-600);
+  }
+  .leads__side {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .leads__follow .checklist {
+    margin-top: 1rem;
+  }
+  .leads__outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .leads__outcomes li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--blue-700);
+    background: #fff;
+    border: 1px solid rgba(33, 159, 232, 0.25);
+    box-shadow: var(--shadow-xs);
+  }
+  .statement {
+    margin: clamp(2.5rem, 5vw, 4rem) auto 0;
+    max-width: 30ch;
+    text-align: center;
+  }
+  .statement p {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.08em;
+  }
+
+  /* 5 Reactivation */
+  .react__head {
+    display: grid;
+    gap: 1.5rem;
+    align-items: end;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 1024px) {
+    .react__head {
+      grid-template-columns: 1.3fr 1fr;
+      gap: 3rem;
+    }
+    .react__head :global(.section-head) {
+      margin-bottom: 0;
+    }
+  }
+  .react__q {
+    position: relative;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: var(--d-text);
+    background:
+      radial-gradient(80% 120% at 100% 0%, rgba(54, 200, 239, 0.25), transparent 60%),
+      linear-gradient(140deg, #183252, #111c32);
+    box-shadow: var(--shadow-lg);
+  }
+  .react__why {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .react__n {
+    font-size: 0.78rem;
+    color: var(--blue-700);
+  }
+  .react__why h3 {
+    margin-top: 0.5rem;
+  }
+  .react__why p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+  .react__foot {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  @media (min-width: 960px) {
+    .react__foot {
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+    }
+  }
+  .react__respect {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  .react__respect :global(svg) {
+    flex: none;
+    margin-top: 0.15rem;
+    color: var(--teal-600);
+  }
+
+  /* 6 Custom */
+  .custom__top {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .custom__top {
+      grid-template-columns: 1.15fr 1fr;
+      gap: 3.5rem;
+      align-items: end;
+    }
+    .custom__top :global(.section-head) {
+      margin-bottom: 0;
+    }
+    .custom__top .sub-title {
+      margin-top: 0;
+    }
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chips li {
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--d-text);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(140, 190, 235, 0.2);
+  }
+  .vs {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    display: grid;
+    gap: 0.6rem;
+  }
+  .vs__head,
+  .vs__row {
+    display: grid;
+    gap: 0.6rem;
+    align-items: stretch;
+  }
+  @media (min-width: 760px) {
+    .vs__head,
+    .vs__row {
+      grid-template-columns: 1fr 40px 1fr;
+    }
+    .vs__head .vs__col--a {
+      grid-column: 3;
+    }
+  }
+  .vs__col {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .vs__col--m {
+    color: #f0a9a2;
+  }
+  .vs__col--a {
+    color: var(--teal-400);
+  }
+  @media (max-width: 759px) {
+    .vs__head {
+      display: none;
+    }
+  }
+  .vs__m,
+  .vs__a {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    font-size: 0.98rem;
+  }
+  .vs__m {
+    color: #c3cfdd;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px dashed rgba(240, 169, 162, 0.3);
+  }
+  .vs__m :global(svg) {
+    flex: none;
+    color: #f0a9a2;
+  }
+  .vs__a {
+    font-weight: 600;
+    color: var(--d-text);
+    background: linear-gradient(120deg, rgba(54, 200, 239, 0.14), rgba(32, 205, 184, 0.1));
+    border: 1px solid rgba(54, 200, 239, 0.3);
+  }
+  .vs__a :global(svg) {
+    flex: none;
+    color: var(--teal-400);
+  }
+  .vs__arrow {
+    display: none;
+  }
+  @media (min-width: 760px) {
+    .vs__arrow {
+      display: grid;
+      place-items: center;
+      color: var(--cyan-400);
+    }
+  }
+  .custom__foot {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--d-line);
+  }
+  @media (min-width: 960px) {
+    .custom__foot {
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
+    }
+  }
+  .custom__foot p {
+    color: var(--d-muted);
+    font-size: 1.05rem;
+    max-width: 70ch;
+  }
+
+  /* 7 Promise */
+  .promise__cap:not(:empty) {
+    margin-top: 1.5rem;
+  }
+
+  /* 9 Who we help */
+  .inds {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .inds {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1080px) {
+    .inds {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .inds > li {
+    display: flex;
+  }
+  .ind {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.4rem 1.3rem 1.3rem;
+    border-radius: var(--radius-lg);
+    color: var(--d-text);
+    text-decoration: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border: 1px solid rgba(140, 190, 235, 0.16);
+    transition: transform 0.35s var(--ease), border-color 0.35s, background 0.35s, box-shadow 0.35s;
+  }
+  .ind:hover {
+    transform: translateY(-4px);
+    border-color: rgba(54, 200, 239, 0.45);
+    background: linear-gradient(180deg, rgba(54, 200, 239, 0.1), rgba(255, 255, 255, 0.03));
+    box-shadow: 0 20px 40px -24px rgba(54, 200, 239, 0.6);
+  }
+  .ind__icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 0.5rem;
+    border-radius: 14px;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .ind__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: -0.015em;
+  }
+  .ind__win {
+    font-size: 0.9rem;
+    color: var(--d-muted);
+  }
+  .ind__go {
+    position: absolute;
+    top: 1.2rem;
+    right: 1.2rem;
+    color: var(--d-muted);
+    transition: color 0.3s, transform 0.3s var(--ease);
+  }
+  .ind:hover .ind__go {
+    color: var(--cyan-300);
+    transform: translate(2px, -2px);
+  }
+  .ind--cta {
+    justify-content: center;
+    background: linear-gradient(140deg, rgba(33, 159, 232, 0.22), rgba(32, 205, 184, 0.16));
+    border-color: rgba(54, 200, 239, 0.35);
+  }
+  .ind--cta .ind__go {
+    position: static;
+    color: var(--cyan-300);
+  }
+
+  /* 10 Results */
+  /* Proof */
+  .proof__stack {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+  }
+  .proof__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    padding: 1.5rem clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius-lg);
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  .proof__foot p {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* 11 FAQ */
+  .faq-split {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 1024px) {
+    .faq-split {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+  .faq-split__more {
+    margin-top: 1.5rem;
+  }
+</style>

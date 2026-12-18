@@ -1,0 +1,133 @@
+---
+/** Numbered steps joined by an animated gradient line. Optionally marks one step with a badge. */
+interface Props {
+  steps: { title: string; text: string }[];
+  stepLabel?: string;
+  /** Index of a step to highlight (e.g. where payment happens). */
+  highlight?: number;
+  badge?: string;
+}
+const { steps, stepLabel = 'Step', highlight, badge } = Astro.props;
+---
+<ol class="steps" role="list" style={`--n:${steps.length}`} data-anim>
+  {steps.map((s, i) => (
+    <li class:list={['steps__item', { 'steps__item--hl': i === highlight }]} data-reveal style={`--d:${i}`}>
+      <div class="steps__marker"><span class="sr-only">{stepLabel} </span>{String(i + 1).padStart(2, '0')}</div>
+      <h3 class="h4">{s.title}</h3>
+      <p>{s.text}</p>
+      {i === highlight && badge && <p class="steps__badge">{badge}</p>}
+    </li>
+  ))}
+</ol>
+<style>
+  .steps {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 900px) {
+    .steps {
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+      gap: 1.75rem;
+    }
+    .steps::before,
+    .steps::after {
+      content: '';
+      position: absolute;
+      top: 27px;
+      left: 28px;
+      right: 28px;
+      height: 2px;
+    }
+    .steps::before {
+      background: linear-gradient(90deg, var(--blue-500), var(--cyan-400), var(--teal-400));
+      opacity: 0.35;
+    }
+    /* a soft light travelling along the line */
+    .steps::after {
+      background: linear-gradient(90deg, transparent, rgba(127, 224, 247, 0.95), transparent);
+      background-size: 30% 100%;
+      background-repeat: no-repeat;
+      animation: steps-travel 5s var(--ease) infinite;
+    }
+  }
+  @keyframes steps-travel {
+    from {
+      background-position: -40% 0;
+    }
+    to {
+      background-position: 140% 0;
+    }
+  }
+  .steps__item {
+    position: relative;
+  }
+  @media (max-width: 899px) {
+    .steps__item {
+      padding-left: 4.5rem;
+    }
+    .steps__item .steps__marker {
+      position: absolute;
+      left: 0;
+      top: -0.35rem;
+    }
+    .steps__item:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      left: 27px;
+      top: 3.5rem;
+      bottom: -1.75rem;
+      width: 2px;
+      background: linear-gradient(var(--cyan-400), transparent);
+      opacity: 0.5;
+    }
+  }
+  .steps__marker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 1.4rem;
+    border-radius: 18px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--white);
+    background: linear-gradient(160deg, #1d3557, var(--navy-900));
+    box-shadow: 0 0 0 6px var(--step-ring, var(--white)), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 25px -10px rgba(16, 34, 64, 0.5);
+  }
+  .steps__item--hl .steps__marker {
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    box-shadow: 0 0 0 6px var(--step-ring, var(--white)), 0 0 0 7px rgba(54, 200, 239, 0.35), 0 14px 30px -10px rgba(54, 200, 239, 0.7);
+  }
+  :global(.section--pale) .steps__marker {
+    --step-ring: var(--pale);
+  }
+  :global(.dark) .steps__marker {
+    --step-ring: var(--navy-900);
+    background: linear-gradient(140deg, var(--blue-500), var(--teal-400));
+    color: var(--navy-950);
+  }
+  .steps__item p {
+    margin-top: 0.6rem;
+    color: var(--muted);
+    font-size: 1rem;
+  }
+  .steps__badge {
+    display: inline-block;
+    margin-top: 0.85rem !important;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.78rem !important;
+    font-weight: 700;
+    color: var(--teal-600) !important;
+    background: rgba(32, 205, 184, 0.1);
+    border: 1px solid rgba(32, 205, 184, 0.35);
+  }
+</style>

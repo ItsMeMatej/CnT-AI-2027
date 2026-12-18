@@ -1,0 +1,117 @@
+---
+/**
+ * The risk-reversal promise, as one bold block.
+ * Only states what CnT AI really offers (see site.promises): you see it working
+ * before paying, you pay only if you approve, and a money-back guarantee on the
+ * criteria agreed in writing. It never guarantees rankings, review counts or revenue.
+ */
+import Icon from './Icon.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  /** Contact link target, e.g. with ?interest= prefilled. */
+  href?: string;
+}
+const { locale, href = routes.contact } = Astro.props;
+const { pages } = getContent(locale);
+const g = pages.guarantee;
+---
+<div class="gtee dark" data-reveal>
+  <div class="gtee__seal" aria-hidden="true"><Icon name="shield" size={34} /></div>
+  <div class="gtee__copy">
+    <p class="gtee__eyebrow">{g.eyebrow}</p>
+    <p class="gtee__title">{g.title}</p>
+    <ul class="gtee__points" role="list">
+      {g.points.map((p) => <li><Icon name="check" size={18} /><span>{p}</span></li>)}
+    </ul>
+    <p class="gtee__fine">{g.fine}</p>
+  </div>
+  <a href={localizePath(href, locale)} class="btn btn--primary btn--lg gtee__cta">{g.cta}<Icon name="arrow" /></a>
+</div>
+
+<style>
+  .gtee {
+    position: relative;
+    display: grid;
+    gap: 1.4rem;
+    align-items: center;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    border-radius: var(--radius-xl);
+    background:
+      radial-gradient(70% 120% at 0% 0%, rgba(54, 200, 239, 0.22), transparent 60%),
+      radial-gradient(60% 120% at 100% 100%, rgba(32, 205, 184, 0.16), transparent 60%),
+      var(--grad-navy);
+    border: 1px solid rgba(54, 200, 239, 0.35);
+    box-shadow: 0 30px 80px -40px rgba(17, 28, 50, 0.8);
+    color: var(--d-text);
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .gtee {
+      grid-template-columns: auto 1fr auto;
+      gap: 2rem;
+    }
+  }
+  .gtee__seal {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--grad-btn);
+    color: var(--navy-950);
+    box-shadow: 0 0 0 8px rgba(54, 200, 239, 0.14), 0 14px 30px -12px rgba(54, 200, 239, 0.9);
+  }
+  .gtee__eyebrow {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-300);
+  }
+  .gtee__title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .gtee__points {
+    display: grid;
+    gap: 0.45rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 700px) {
+    .gtee__points {
+      grid-template-columns: repeat(3, auto);
+      justify-content: start;
+      gap: 0.5rem 1.5rem;
+    }
+  }
+  .gtee__points li {
+    display: flex;
+    gap: 0.45rem;
+    align-items: flex-start;
+    font-weight: 600;
+  }
+  .gtee__points :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--teal-400);
+  }
+  .gtee__fine {
+    margin: 0.9rem 0 0;
+    font-size: 0.82rem;
+    color: var(--d-muted);
+  }
+  .gtee__cta {
+    justify-self: start;
+  }
+</style>

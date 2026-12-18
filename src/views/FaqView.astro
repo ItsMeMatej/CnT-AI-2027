@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import FaqList from '../components/FaqList.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { faq } = getContent(locale);
+const all = faq.categories.flatMap((c) => c.items);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: all.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  },
+];
+---
+<BaseLayout title={faq.meta.title} description={faq.meta.description} locale={locale} path={routes.faq} jsonLd={jsonLd}>
+  <PageHero eyebrow={faq.hero.eyebrow} title={faq.hero.title} lead={faq.hero.lead} />
+
+  <section class="section">
+    <div class="container faqpage">
+      <nav class="faqpage__nav" aria-label={faq.hero.eyebrow}>
+        <ul role="list">
+          {faq.categories.map((c) => <li><a href={`#cat-${c.id}`}>{c.title}</a></li>)}
+        </ul>
+      </nav>
+      <div class="faqpage__groups">
+        {faq.categories.map((c) => (
+          <section class="faqpage__group" id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-title`}>
+            <h2 class="h3" id={`cat-${c.id}-title`}>{c.title}</h2>
+            <FaqList items={c.items} />
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={faq.cta.title} text={faq.cta.text} />
+</BaseLayout>
+
+<style>
+  .faqpage {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .faqpage {
+      grid-template-columns: 260px 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .faqpage__nav {
+      position: sticky;
+      top: calc(var(--header-offset) + 2rem);
+    }
+  }
+  .faqpage__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+  }
+  @media (min-width: 1000px) {
+    .faqpage__nav ul {
+      flex-direction: column;
+    }
+  }
+  .faqpage__nav a {
+    display: block;
+    padding: 0.55rem 0.9rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    text-decoration: none;
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+  .faqpage__nav a:hover {
+    background: var(--pale);
+    color: var(--blue-700);
+  }
+  .faqpage__groups {
+    display: grid;
+    gap: 3.5rem;
+  }
+  .faqpage__group {
+    scroll-margin-top: calc(var(--header-offset) + 1.5rem);
+  }
+  .faqpage__group h2 {
+    margin-bottom: 1rem;
+  }
+</style>

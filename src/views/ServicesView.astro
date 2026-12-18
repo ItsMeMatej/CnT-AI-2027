@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes } from '../i18n/routes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { services, pages, ui } = getContent(locale);
+const p = pages.services;
+const L = (path: string) => localizePath(path, locale);
+const groups = [
+  { key: 'primary', eyebrow: p.primaryEyebrow, title: p.primaryTitle, text: '', items: services.filter((s) => s.tier === 'primary') },
+  { key: 'more', eyebrow: p.moreEyebrow, title: p.moreTitle, text: p.moreLead, items: services.filter((s) => s.tier === 'more') },
+];
+---
+<BaseLayout title={p.meta.title} description={p.meta.description} locale={locale} path={routes.services}>
+  <PageHero eyebrow={p.hero.eyebrow} title={p.hero.title} lead={p.hero.lead} wide>
+    <a href={L(routes.contact)} class="btn btn--primary btn--lg">{ui.cta.assessment}<Icon name="arrow" /></a>
+    <a href="#finder" class="btn btn--ghost btn--lg">{p.finder.eyebrow}</a>
+  </PageHero>
+
+  <!-- Groups -->
+  {groups.map((g, gi) => (
+    <section class:list={['section', { 'section--pale': gi % 2 === 1 }]} aria-labelledby={`group-${g.key}`}>
+      <div class="container group">
+        <div class="group__head" data-reveal>
+          <p class="eyebrow">{g.eyebrow}</p>
+          <h2 class="h2" id={`group-${g.key}`}>{g.title}</h2>
+          {g.text && <p class="lead">{g.text}</p>}
+        </div>
+        <ul role="list" class="group__list">
+          {g.items.map((s, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <a href={L(routes.service(s.slug))} class:list={['srow card card--hover', { 'srow--flagship': g.key === 'primary' && i === 0 }]}>
+                <span class="icon-badge"><Icon name={s.icon} /></span>
+                <div class="srow__body">
+                  <span class="srow__name">{s.name}{g.key === 'primary' && i === 0 && <span class="srow__flag">{ui.common.flagship}</span>}</span>
+                  <h3 class="h3">{s.outcome}</h3>
+                  <p class="srow__short">{s.short}</p>
+                  <p class="srow__fixes"><span>{ui.common.fixesLabel}</span> {s.fixes}</p>
+                </div>
+                <span class="srow__go" aria-hidden="true"><Icon name="arrow" /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  ))}
+
+  <!-- Symptom finder -->
+  <section class="section dark" id="finder" aria-labelledby="finder-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container">
+      <SectionHead eyebrow={p.finder.eyebrow} title={p.finder.title} lead={p.finder.lead} id="finder-title" />
+      <ul role="list" class="finder">
+        {services.map((s, i) => (
+          <li data-reveal style={`--d:${i % 3}`}>
+            <a href={L(routes.service(s.slug))} class="finder__item">
+              <span class="finder__symptom">“{s.fixes}”</span>
+              <span class="finder__answer"><Icon name={s.icon} size={18} />{s.navName}<Icon name="arrow" size={16} class="finder__arrow" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Better together -->
+  <section class="section" aria-labelledby="together-title">
+    <div class="container">
+      <SectionHead eyebrow={p.together.eyebrow} title={p.together.title} lead={p.together.lead} id="together-title" />
+      <ol role="list" class="loop">
+        {p.together.steps.map((st, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="loop__n">{i + 1}</span>
+            <strong>{st.label}</strong>
+            <p>{st.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={p.cta.title} text={p.cta.text} button={ui.cta.assessment} />
+</BaseLayout>
+
+<style>
+  .group {
+    display: grid;
+    gap: 2.5rem;
+  }
+  @media (min-width: 1000px) {
+    .group {
+      grid-template-columns: 0.8fr 1.2fr;
+      gap: 5rem;
+      align-items: start;
+    }
+    .group__head {
+      position: sticky;
+      top: calc(var(--header-offset) + 2rem);
+    }
+  }
+  .group__head .eyebrow {
+    margin-bottom: 1rem;
+  }
+  .group__head .lead {
+    margin-top: 1rem;
+  }
+  .group__list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  .srow {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1.25rem;
+    align-items: start;
+    text-decoration: none;
+  }
+  .srow__name {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .srow__flag {
+    display: inline-block;
+    margin-left: 0.6rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    vertical-align: 1px;
+  }
+  .srow--flagship {
+    border-color: rgba(54, 200, 239, 0.45);
+    box-shadow: var(--inner-hi), var(--shadow), 0 0 0 4px rgba(54, 200, 239, 0.08);
+  }
+  .srow__short {
+    margin-top: 0.6rem;
+    color: var(--ink-2);
+  }
+  .srow__fixes {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.93rem;
+    color: var(--muted);
+  }
+  .srow__fixes span {
+    font-weight: 700;
+    color: #a2492a;
+  }
+  .srow__go {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    color: var(--blue-700);
+    transition: background-color 0.3s, color 0.3s, transform 0.3s var(--ease);
+  }
+  .srow:hover .srow__go {
+    background: var(--navy-850);
+    color: var(--white);
+    transform: translateX(3px);
+  }
+  @media (max-width: 600px) {
+    .srow {
+      grid-template-columns: 1fr;
+    }
+    .srow__go {
+      display: none;
+    }
+  }
+
+  .finder {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+  @media (min-width: 760px) {
+    .finder {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .finder {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .finder__item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: 100%;
+    padding: 1.6rem;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--d-line);
+    background: var(--d-card);
+    text-decoration: none;
+    transition: border-color 0.3s, background-color 0.3s, transform 0.3s var(--ease);
+  }
+  .finder__item:hover {
+    border-color: rgba(54, 200, 239, 0.4);
+    background: rgba(54, 200, 239, 0.06);
+    transform: translateY(-3px);
+  }
+  .finder__symptom {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+  .finder__answer {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 600;
+    font-size: 0.93rem;
+    color: var(--cyan-400);
+  }
+  .finder__answer :global(.finder__arrow) {
+    margin-left: auto;
+    transition: transform 0.3s var(--ease);
+  }
+  .finder__item:hover :global(.finder__arrow) {
+    transform: translateX(4px);
+  }
+
+  .loop {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    counter-reset: loop;
+  }
+  @media (min-width: 720px) {
+    .loop {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .loop {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+  .loop li {
+    position: relative;
+    padding: 1.5rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--pale);
+    border: 1px solid var(--line);
+  }
+  @media (min-width: 1100px) {
+    .loop li:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 2.35rem;
+      right: -0.85rem;
+      width: 0.7rem;
+      height: 2px;
+      background: var(--grad);
+    }
+  }
+  .loop__n {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 1rem;
+    border-radius: 11px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+  }
+  .loop strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+  }
+  .loop p {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+</style>

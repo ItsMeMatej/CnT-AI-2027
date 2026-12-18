@@ -1,0 +1,250 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { getContent, localizePath, type Locale } from '../i18n';
+import { routes, type ServiceSlug } from '../i18n/routes';
+import { site } from '../config/site';
+import { team } from '../content/team';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { pages, services, ui } = getContent(locale);
+const a = pages.about;
+const L = (p: string) => localizePath(p, locale);
+const svc = (slug: string) => services.find((s) => s.slug === (slug as ServiceSlug))!;
+const pillarIcons = ['target', 'clock', 'star'] as const;
+---
+<BaseLayout title={a.meta.title} description={a.meta.description} locale={locale} path={routes.about}>
+  <PageHero eyebrow={a.hero.eyebrow} title={a.hero.title} lead={a.hero.lead} wide />
+
+  <!-- Story -->
+  <section class="section" aria-labelledby="story-title">
+    <div class="container story">
+      <div data-reveal>
+        <p class="eyebrow">{a.story.eyebrow}</p>
+        <h2 class="h2" id="story-title">{a.story.title}</h2>
+      </div>
+      <div class="prose story__text" data-reveal style="--d:1">
+        {a.story.paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="section dark philosophy">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="container container--narrow" data-reveal>
+      <img src="/brand/cnt-ai-mark-128.webp" alt="" width="64" height="64" class="philosophy__mark" loading="lazy" />
+      <blockquote>
+        <p>{a.philosophy}</p>
+      </blockquote>
+      <p class="philosophy__follow">{a.philosophyFollow}</p>
+    </div>
+  </section>
+
+  <!-- Pillars -->
+  <section class="section section--pale" aria-labelledby="pillars-title">
+    <div class="container">
+      <SectionHead eyebrow={a.pillars.eyebrow} title={a.pillars.title} id="pillars-title" />
+      <ul role="list" class="grid grid--3">
+        {a.pillars.items.map((p, i) => (
+          <li class="card pillar" data-reveal style={`--d:${i}`}>
+            <span class="icon-badge"><Icon name={pillarIcons[i]} /></span>
+            <h3 class="h3">{p.title}</h3>
+            <p>{p.text}</p>
+            <ul role="list" class="pillar__links">
+              {p.services.map((slug) => (
+                <li><a href={L(routes.service(slug as ServiceSlug))} class="link-arrow">{svc(slug).navName}<Icon name="arrow" /></a></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- How we work -->
+  <section class="section" aria-labelledby="how-title">
+    <div class="container">
+      <SectionHead eyebrow={a.how.eyebrow} title={a.how.title} id="how-title" />
+      <ul role="list" class="grid grid--4 how">
+        {a.how.items.map((h, i) => (
+          <li data-reveal style={`--d:${i}`}>
+            <span class="how__line"></span>
+            <h3 class="h4">{h.title}</h3>
+            <p>{h.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {team.length > 0 && (
+    <section class="section section--pale" aria-labelledby="team-title">
+      <div class="container">
+        <SectionHead eyebrow={a.teamEyebrow} title={a.teamTitle} id="team-title" />
+        <ul role="list" class="grid grid--3">
+          {team.map((m) => (
+            <li class="card member" data-reveal>
+              {m.photo && <img src={m.photo} alt={m.name} width="96" height="96" loading="lazy" />}
+              <h3 class="h4">{m.name}</h3>
+              <p class="member__role">{m.role}</p>
+              {m.bio && <p>{m.bio}</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- Location -->
+  <section class:list={['section', team.length > 0 ? '' : 'section--pale']} aria-labelledby="where-title">
+    <div class="container where" data-reveal>
+      <div>
+        <p class="eyebrow">{a.location.eyebrow}</p>
+        <h2 class="h2" id="where-title">{a.location.title}</h2>
+        <p class="lead">{a.location.text}</p>
+      </div>
+      <ul role="list" class="where__card card">
+        <li><Icon name="pin" /><span>{ui.place.city}, {ui.place.country}</span></li>
+        <li><Icon name="phone" /><a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <CtaBand locale={locale} title={a.cta.title} text={a.cta.text} />
+</BaseLayout>
+
+<style>
+  .story {
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 1000px) {
+    .story {
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      align-items: start;
+    }
+  }
+  .story .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+  .story__text {
+    font-size: 1.15rem;
+    line-height: 1.75;
+    color: var(--ink-2);
+  }
+  .philosophy {
+    text-align: center;
+    overflow: hidden;
+  }
+  .philosophy__mark {
+    margin: 0 auto 2rem;
+  }
+  .philosophy blockquote {
+    margin: 0;
+  }
+  .philosophy blockquote p {
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3.6vw, 2.8rem);
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .philosophy__follow {
+    margin: 1.75rem auto 0;
+    max-width: 56ch;
+    color: var(--d-muted);
+    font-size: 1.15rem;
+  }
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+  .pillar h3 {
+    margin-top: 0.5rem;
+  }
+  .pillar > p {
+    color: var(--muted);
+  }
+  .pillar__links {
+    margin: auto 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.45rem;
+  }
+  .how {
+    margin: 0;
+  }
+  .how__line {
+    display: block;
+    width: 48px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--grad);
+    margin-bottom: 1.25rem;
+  }
+  .how p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+  }
+  .member img {
+    border-radius: 50%;
+    margin-bottom: 1rem;
+    object-fit: cover;
+  }
+  .member__role {
+    color: var(--blue-700);
+    font-weight: 600;
+    margin: 0.2rem 0 0.75rem;
+  }
+  .where {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .where {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 5rem;
+    }
+  }
+  .where .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+  .where .lead {
+    margin-top: 1.1rem;
+  }
+  .where__card {
+    display: grid;
+    gap: 1.1rem;
+    margin: 0;
+  }
+  .where__card li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .where__card :global(svg) {
+    flex: none;
+    color: var(--blue-700);
+  }
+  .where__card a {
+    text-decoration: none;
+  }
+  .where__card a:hover {
+    color: var(--blue-700);
+  }
+</style>

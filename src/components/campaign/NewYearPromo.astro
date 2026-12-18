@@ -1,0 +1,211 @@
+---
+/**
+ * New Year campaign block (src/config/site.ts → campaign).
+ * Rendered only while the campaign is live at build time, and hidden in the
+ * browser after the deadline (html.campaign-live). No countdown timer, no
+ * invented discount: offer details appear only when set in the config.
+ */
+import Icon from '../Icon.astro';
+import SeasonalLights from '../SeasonalLights.astro';
+import { site, isCampaignLive } from '../../config/site';
+import { getContent, localizePath, type Locale } from '../../i18n';
+import { contactWithOffer, routes } from '../../i18n/routes';
+
+interface Props {
+  locale: Locale;
+  /** Hide the secondary "how it works" link (e.g. when already on the review page). */
+  hideSecondary?: boolean;
+}
+const { locale, hideSecondary = false } = Astro.props;
+const { pages } = getContent(locale);
+const p = pages.campaign;
+const c = site.campaign;
+const L = (x: string) => localizePath(x, locale);
+const [day, month, year] = p.deadline.split(' ');
+---
+{isCampaignLive() && (
+  <section class="nyp campaign-only" aria-labelledby="nyp-title">
+    <div class="container">
+      <div class="nyp__card dark" data-reveal>
+        <div class="nyp__light" aria-hidden="true"></div>
+        <SeasonalLights count={14} />
+        <div class="nyp__grid">
+          <div>
+            <p class="nyp__eyebrow"><Icon name="gift" size={16} />{p.eyebrow.replace('{date}', p.deadline)}</p>
+            <h2 class="h2 nyp__title" id="nyp-title">{p.title}</h2>
+            <p class="nyp__lead">{p.lead}</p>
+            <ul class="nyp__points" role="list">
+              {p.points.map((pt) => <li><Icon name="check" size={18} />{pt}</li>)}
+            </ul>
+            <div class="btn-row btn-row--stack-sm nyp__actions">
+              <a href={L(contactWithOffer(c.service, c.id))} class="btn btn--primary btn--lg">{p.cta}<Icon name="arrow" /></a>
+              {!hideSecondary && <a href={L(routes.service('review-automation'))} class="btn btn--ghost btn--lg">{p.secondary}</a>}
+            </div>
+            <p class="nyp__fine">{p.fine}</p>
+          </div>
+          <aside class="nyp__aside">
+            <div class="nyp__date" role="group" aria-label={`${p.deadlineLabel} ${p.deadline}`}>
+              <span class="nyp__date-label" aria-hidden="true">{p.deadlineLabel}</span>
+              <span class="nyp__date-day" aria-hidden="true">{day}</span>
+              <span class="nyp__date-month" aria-hidden="true">{month} {year}</span>
+            </div>
+            <div class="nyp__details">
+              <p class="nyp__details-label">{p.detailsLabel}</p>
+              {c.details.length > 0 ? (
+                <ul class="checklist">{c.details.map((d) => <li>{d}</li>)}</ul>
+              ) : (
+                <p>{p.detailsPending}</p>
+              )}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .nyp {
+    position: relative;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .nyp__card {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    padding: clamp(1.75rem, 4.5vw, 3.5rem);
+    background:
+      radial-gradient(55% 70% at 85% 10%, rgba(54, 200, 239, 0.28), transparent 65%),
+      radial-gradient(50% 60% at 10% 100%, rgba(32, 205, 184, 0.16), transparent 70%),
+      linear-gradient(150deg, #173458 0%, #111c32 55%, #0b1426 100%);
+    border: 1px solid rgba(120, 190, 240, 0.18);
+    box-shadow: 0 40px 90px -40px rgba(17, 28, 50, 0.75);
+  }
+  .nyp__light {
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 70%;
+    height: 140%;
+    background: conic-gradient(from 200deg at 70% 30%, transparent 0deg, rgba(127, 224, 247, 0.08) 40deg, transparent 80deg);
+    pointer-events: none;
+  }
+  .nyp__grid {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+  }
+  @media (min-width: 960px) {
+    .nyp__grid {
+      grid-template-columns: 1.6fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+  }
+  .nyp__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--navy-950);
+    background: var(--grad-btn);
+    box-shadow: 0 8px 24px -10px rgba(54, 200, 239, 0.8);
+  }
+  .nyp__title {
+    margin-top: 1.2rem;
+    max-width: 20ch;
+  }
+  .nyp__lead {
+    margin-top: 1.1rem;
+    color: var(--d-muted);
+    font-size: 1.1rem;
+    max-width: 60ch;
+  }
+  .nyp__points {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1.5rem;
+  }
+  .nyp__points li {
+    display: grid;
+    grid-template-columns: 20px 1fr;
+    gap: 0.7rem;
+    color: #d5e3f2;
+  }
+  .nyp__points :global(svg) {
+    margin-top: 0.25rem;
+    color: var(--teal-400);
+  }
+  .nyp__actions {
+    margin-top: 2rem;
+  }
+  .nyp__fine {
+    margin-top: 1.25rem;
+    font-size: 0.85rem;
+    color: var(--d-muted);
+    max-width: 62ch;
+  }
+  .nyp__aside {
+    display: grid;
+    gap: 1rem;
+  }
+  .nyp__date {
+    display: grid;
+    justify-items: center;
+    padding: 1.5rem 1rem 1.6rem;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(140, 200, 240, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 50px -20px rgba(54, 200, 239, 0.6);
+  }
+  .nyp__date-label {
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan-300);
+  }
+  .nyp__date-day {
+    margin-top: 0.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 8vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    background: var(--grad-text-dark);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .nyp__date-month {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--d-text);
+  }
+  .nyp__details {
+    padding: 1.2rem 1.3rem;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--d-line);
+    font-size: 0.93rem;
+    color: var(--d-muted);
+  }
+  .nyp__details-label {
+    margin-bottom: 0.45rem;
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--d-text);
+  }
+</style>
