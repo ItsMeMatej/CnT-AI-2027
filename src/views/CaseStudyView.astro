@@ -9,6 +9,7 @@ import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
 import CtaBand from '../components/CtaBand.astro';
 import CaseImage from '../components/cases/CaseImage.astro';
+import ReviewTransition from '../components/cases/ReviewTransition.astro';
 import CaseQuote from '../components/cases/CaseQuote.astro';
 import CaseVideos from '../components/cases/CaseVideos.astro';
 import BeforeAfter from '../components/cases/BeforeAfter.astro';
@@ -44,6 +45,8 @@ const deliverables = copy.deliverables.map((d) => {
   const hasSide = media.length > 0 || Boolean(d.quote);
   return { ...d, shown: media, isReviews, websitePair, hasSide };
 });
+/** Two matching Google-listing screenshots → animated transition instead of a side-by-side pair. */
+const listing = Boolean(cs.listing) && realSlots(cs.id, ['before', 'after']).length === 2;
 const hasVideos = Boolean(cs.videos?.length);
 const breadcrumbLd = {
   '@context': 'https://schema.org',
@@ -137,7 +140,8 @@ const breadcrumbLd = {
               {d.quote && d.shown.length > 0 && <CaseQuote caseId={cs.id} excerpt={d.quote} locale={locale} />}
             </div>
             {d.hasSide && <div class="del__media">
-              {d.isReviews && d.shown.length > 0 && (
+              {d.isReviews && listing && <div data-reveal><ReviewTransition caseId={cs.id} locale={locale} /></div>}
+              {d.isReviews && !listing && d.shown.length > 0 && (
                 <div class="del__pair" data-reveal>
                   {d.shown.map((k) => (
                     <div class="del__pair-item">

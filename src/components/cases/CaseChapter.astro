@@ -22,7 +22,7 @@ const copy = caseStudies.items[cs.id];
 const u = caseStudies.ui;
 const href = caseHref(cs.id, locale);
 /** Only a real, reviewed (or dev-review) image is used as the cover — never a placeholder. */
-const cover = realSlots(cs.id, Object.keys(cs.media).filter((k) => k !== 'before' && k !== 'old'))[0];
+const cover = realSlots(cs.id, Object.keys(cs.media).filter((k) => !['before', 'after', 'old'].includes(k)))[0];
 const excerpt = copy.deliverables.find((d) => d.quote)?.quote;
 ---
 <article class:list={['ch', { 'ch--flip': flip, 'ch--dark dark': dark }]} id={cs.slug} aria-labelledby={`${cs.slug}-title`}>

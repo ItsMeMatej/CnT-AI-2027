@@ -88,6 +88,8 @@ export interface CaseStudyData {
     attribution: string;
   };
   media: Record<string, MediaSlot>;
+  /** Figures read off the 'before' and 'after' Google listing screenshots. When set, the pair is shown as an animated transition. */
+  listing?: Record<'before' | 'after', { reviews: number; rating: number }>;
   videos?: VideoSlot[];
   /** Must be true for the case study to appear anywhere. */
   permission: boolean;
@@ -169,10 +171,12 @@ export const caseStudies: CaseStudyData[] = [
       attribution: 'Norman, Powerhouse Gym Detroit',
     },
     media: {
-      before: { file: 'powerhouse-before-reviews', ratio: '3/4', reviewed: false },
-      after: { file: 'powerhouse-after-reviews', ratio: '3/4', reviewed: false },
+      // Same listing in both, cropped to line up exactly (other gyms cropped out).
+      before: { file: 'powerhouse-before-reviews', ratio: '814/217', reviewed: true },
+      after: { file: 'powerhouse-after-reviews', ratio: '814/217', reviewed: true },
       photo: { file: 'powerhouse-gym-photo', ratio: '16/9', crop: true, optional: true, reviewed: false },
     },
+    listing: { before: { reviews: 47, rating: 3.2 }, after: { reviews: 302, rating: 4.0 } },
     permission: true,
   },
 

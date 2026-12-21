@@ -303,13 +303,13 @@ const items: Record<CaseId, CaseCopy> = {
     media: {
       before: {
         label: 'Google review profile — before',
-        alt: 'Screenshot of Powerhouse Gym Detroit’s Google review profile before review automation, with roughly 40 reviews',
-        caption: 'Before: roughly 40-something Google reviews.',
+        alt: 'Powerhouse Gym’s Google listing before review automation: 47 reviews, 3.2 average rating',
+        caption: 'Before: 47 Google reviews.',
       },
       after: {
         label: 'Google review profile — now (300+)',
-        alt: 'Screenshot of Powerhouse Gym Detroit’s Google review profile now, with over 300 reviews',
-        caption: 'Now: 300+ five-star Google reviews.',
+        alt: 'The same Google listing now: 302 reviews, 4.0 average rating',
+        caption: 'Now: 302 Google reviews.',
       },
       photo: { label: 'Photo of the gym or its branding (optional)', alt: 'Powerhouse Gym in Detroit, Michigan' },
     },
@@ -551,6 +551,7 @@ export const caseStudies = {
     original: 'Read the original (English)',
     before: 'Before',
     after: 'After',
+    listing: { now: 'Now', switch: 'Show the listing before or now', reviews: 'Google reviews', rating: 'average rating', replay: 'Replay', caption: 'The gym’s own Google listing, before we started and now.' },
     client: 'Client',
     owner: 'Owner',
     services: 'Services',

@@ -32,8 +32,8 @@ Before setting `reviewed: true`, check the image for:
 | `real-estate-chatbot` | Real estate agency (Aleksandar) | The website chatbot | any (shown ~4:5) |
 | `car-dealership-ai-video` | Car dealership (Svetlana) | A strong still from an AI-produced video | portrait, ~3:4 |
 | `car-dealership-frame-1` / `-2` / `-3` | Car dealership (Svetlana) | Video thumbnails / frames (optional) | cropped to 4:5 |
-| `powerhouse-before-reviews` | Powerhouse Gym (Norman) | Google review profile **before** (~40 reviews) | any, ~3:4 |
-| `powerhouse-after-reviews` | Powerhouse Gym (Norman) | Google review profile **now** (300+) | any, ~3:4 |
+| `powerhouse-before-reviews` | Powerhouse Gym (Norman) | Google review profile **before** (47 reviews) | the listing row only, 814×217, lined up with the "after" file |
+| `powerhouse-after-reviews` | Powerhouse Gym (Norman) | Google review profile **now** (302 reviews) | the listing row only, 814×217, lined up with the "before" file |
 | `powerhouse-gym-photo` | Powerhouse Gym (Norman) | Gym photo or branding (optional) | 16:9 (cropped) |
 | `renasanz-chatbot` | Renasanz Salon (Andreas) | AI chatbot conversation | phone, ~9:16 |
 | `renasanz-booking` | Renasanz Salon (Andreas) | Reservation / booking process | phone, ~9:16 |
