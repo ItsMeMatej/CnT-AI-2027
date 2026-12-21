@@ -8,5 +8,6 @@ import pages from './pages';
 import legal from './legal';
 import visuals from './visuals';
 import { caseStudies } from './case-studies';
+import { trackRecord } from './track-record';
 
-export default { ui, home, services, useCases, faq, pages, legal, visuals, caseStudies };
+export default { ui, home, services, useCases, faq, pages, legal, visuals, caseStudies, trackRecord };

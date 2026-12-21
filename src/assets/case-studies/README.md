@@ -27,10 +27,11 @@ Before setting `reviewed: true`, check the image for:
 | File name | Case study | What it should show | Shape |
 |---|---|---|---|
 | `real-estate-dashboard` | Real estate agency (Aleksandar) | Main task-management dashboard (**prominent**) | wide, ~16:10 |
-| `real-estate-employee-view` | Real estate agency (Aleksandar) | An employee's personal task view | wide, ~16:10 |
+| `real-estate-client-form` | Real estate agency (Aleksandar) | The client form for call-centre staff | wide, ~16:10 |
+| `real-estate-employee-view` | Real estate agency (Aleksandar) | An employee's personal task view (optional) | wide, ~16:10 |
 | `real-estate-chatbot` | Real estate agency (Aleksandar) | The website chatbot | any (shown ~4:5) |
-| `car-dealership-ai-video` | Car dealership (Svetlana) | A strong still from an AI-produced video | 16:9 (cropped) |
-| `car-dealership-frame-1` / `-2` / `-3` | Car dealership (Svetlana) | Video thumbnails / frames (`-3` optional) | cropped to 4:5 |
+| `car-dealership-ai-video` | Car dealership (Svetlana) | A strong still from an AI-produced video | portrait, ~3:4 |
+| `car-dealership-frame-1` / `-2` / `-3` | Car dealership (Svetlana) | Video thumbnails / frames (optional) | cropped to 4:5 |
 | `powerhouse-before-reviews` | Powerhouse Gym (Norman) | Google review profile **before** (~40 reviews) | any, ~3:4 |
 | `powerhouse-after-reviews` | Powerhouse Gym (Norman) | Google review profile **now** (300+) | any, ~3:4 |
 | `powerhouse-gym-photo` | Powerhouse Gym (Norman) | Gym photo or branding (optional) | 16:9 (cropped) |
@@ -44,6 +45,7 @@ Before setting `reviewed: true`, check the image for:
 | `real-estate-website-old` | Real estate agency (Dejan) | Previous website (optional: enables a before/after layout) | wide, ~16:10 |
 | `real-estate-booking-chatbot` | Real estate agency (Dejan) | The AI chatbot | any (shown ~4:5) |
 | `real-estate-booking-flow` | Real estate agency (Dejan) | Consultation booking flow (optional) | wide, ~16:10 |
+| `workflow-n8n` | CnT AI's own workflow | n8n workflow (automation service page + homepage) | wide |
 
 Screenshots keep their own shape (nothing is cut off). "Cropped" slots are trimmed to the shape shown, and the
 lightbox always shows the full image. Optional slots and missing files never appear on the live site.

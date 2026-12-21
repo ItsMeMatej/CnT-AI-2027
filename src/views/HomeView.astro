@@ -2,8 +2,8 @@
 /**
  * Homepage — 12 sections:
  * 1 Hero · 2 Hidden cost (+ self-check) · 3 Review growth (+ New Year offer) · 4 Lead generation
- * 5 Reactivation · 6 Custom solutions · 7 Proof: real clients, all five owner testimonials
- * 7b Our promise · 8 How it works · 9 Who we help · 11 FAQ · 12 Final CTA
+ * 5 Reactivation · 6 Custom solutions · 6b Real work · 7 Proof: real clients, all five owner testimonials
+ * 7b Track record · 7c Why now · 7d Our promise · 8 How it works · 9 Who we help · 11 FAQ · 12 Final CTA
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
@@ -11,6 +11,9 @@ import SectionHead from '../components/SectionHead.astro';
 import HeroNetwork from '../components/visuals/HeroNetwork.astro';
 import SeasonalLights from '../components/SeasonalLights.astro';
 import LogoStrip from '../components/LogoStrip.astro';
+import WorkShowcase from '../components/work/WorkShowcase.astro';
+import TrackRecord from '../components/TrackRecord.astro';
+import WhyNow from '../components/WhyNow.astro';
 import Assessment from '../components/Assessment.astro';
 import ResultHighlight from '../components/proof/ResultHighlight.astro';
 import ReviewsVisual from '../components/visuals/ReviewsVisual.astro';
@@ -282,6 +285,9 @@ const jsonLd = [
     </div>
   </section>
 
+  <!-- 6b ── REAL WORK ─────────────────────────────────────────────── -->
+  <WorkShowcase locale={locale} />
+
   <!-- 7 ── PROOF: REAL CLIENTS, IN THEIR OWN WORDS ─────────────────── -->
   <section class="section proof" id="results" aria-labelledby="proof-title">
     <div class="deco deco--dots" aria-hidden="true"></div>
@@ -298,7 +304,11 @@ const jsonLd = [
     </div>
   </section>
 
-  <!-- 7 ── OUR PROMISE ───────────────────────────────────────────────── -->
+  <!-- 7b ── TRACK RECORD + WHY NOW ─────────────────────────────────── -->
+  <TrackRecord locale={locale} />
+  <WhyNow locale={locale} />
+
+  <!-- 7d ── OUR PROMISE ───────────────────────────────────────────────── -->
   <section class="section section--pale" id="promise" aria-labelledby="promise-title">
     <div class="deco deco--light" aria-hidden="true"></div>
     <div class="container">

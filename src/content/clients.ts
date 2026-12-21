@@ -15,8 +15,6 @@ export interface ClientLogo {
 }
 
 export const clientLogos: ClientLogo[] = [
-  { file: 'client-01.png', name: 'Дарма дома', show: true },
-  { file: 'client-02.png', name: null, show: true },
   { file: 'client-03.png', name: 'Македонска куќа', show: true },
   { file: 'client-04.png', name: 'Mono Alex', show: true },
   { file: 'client-05.png', name: 'Varmo', show: true },

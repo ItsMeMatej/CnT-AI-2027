@@ -1,0 +1,117 @@
+---
+/**
+ * Real project screenshots on a service page. Renders nothing when the page has no
+ * image to show, so a missing screenshot never leaves an empty section on the live site.
+ */
+import Icon from '../Icon.astro';
+import CaseImage from '../cases/CaseImage.astro';
+import { visibleSlots, slotState } from '../../lib/case-media';
+import { caseHref } from '../../lib/case-copy';
+import { workflowShot, type CaseId } from '../../content/case-studies';
+import { getContent, type Locale } from '../../i18n';
+import type { ServiceSlug } from '../../i18n/routes';
+
+interface Props {
+  service: ServiceSlug;
+  locale: Locale;
+}
+const { service, locale } = Astro.props;
+const map: Partial<Record<ServiceSlug, { caseId: CaseId; slots: string[] }>> = {
+  'custom-apps': { caseId: 'real-estate-operations', slots: ['dashboard', 'intake'] },
+  'ai-chatbots': { caseId: 'real-estate-operations', slots: ['chatbot'] },
+  'ai-video': { caseId: 'car-dealership-video', slots: ['still'] },
+};
+const m = map[service];
+const isWorkflow = service === 'workflow-automation';
+const slots = m ? visibleSlots(m.caseId, m.slots) : [];
+const show = slots.length > 0 || (isWorkflow && slotState(workflowShot) !== 'hidden');
+const { trackRecord: t } = getContent(locale);
+const copy = t.service.items[service];
+const wide = isWorkflow || slots.length > 1;
+---
+{show && copy && (
+  <section class="section dark sw" aria-labelledby="work-title">
+    <div class="glow" aria-hidden="true"></div>
+    <div class:list={['container sw__grid', { 'sw__grid--wide': wide }]}>
+      <div class="sw__text" data-reveal>
+        <div>
+          <p class="eyebrow">{t.service.eyebrow}</p>
+          <h2 class="h2" id="work-title">{copy.title}</h2>
+          <p class="sw__lead">{copy.text}</p>
+        </div>
+        <div>
+          <ul role="list" class="checklist">{copy.points.map((p) => <li>{p}</li>)}</ul>
+          {m && <a class="link-arrow sw__link" href={caseHref(m.caseId, locale)}>{t.service.caseLink}<Icon name="arrow" /></a>}
+        </div>
+      </div>
+      <div class:list={['sw__media', { 'sw__media--two': slots.length > 1 }]} data-reveal style="--d:1">
+        {isWorkflow && <CaseImage media={workflowShot} text={t.workflowShot} locale={locale} sizes="(min-width: 1240px) 1180px, 92vw" />}
+        {m && slots.map((s) => (
+          <CaseImage caseId={m.caseId} slot={s} locale={locale} sizes={slots.length > 1 ? '(min-width: 900px) 600px, 92vw' : '(min-width: 900px) 420px, 92vw'} />
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .sw {
+    overflow: hidden;
+  }
+  .sw__grid {
+    position: relative;
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+  .sw__text {
+    display: grid;
+    gap: 1.75rem;
+  }
+  .sw__text .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+  .sw__lead {
+    margin-top: 1.1rem;
+    max-width: 58ch;
+    color: var(--d-muted);
+    font-size: 1.08rem;
+    line-height: 1.7;
+  }
+  .sw__link {
+    display: inline-flex;
+    margin-top: 1.5rem;
+    color: var(--cyan-300);
+  }
+  .sw__media {
+    display: grid;
+    gap: 1.5rem;
+    align-items: start;
+    min-width: 0;
+  }
+  .sw__media :global(figcaption) {
+    color: var(--d-muted);
+  }
+  .sw__media :global(.cimg--browser) {
+    background: #14223b;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 30px 60px -30px rgba(0, 0, 0, 0.7);
+  }
+  .sw__media :global(.cimg__bar),
+  .sw__media :global(.cimg--browser figcaption) {
+    background: transparent;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  @media (min-width: 900px) {
+    .sw__grid:not(.sw__grid--wide) {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+    .sw__grid--wide .sw__text {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(2rem, 5vw, 4rem);
+      align-items: end;
+    }
+    .sw__media--two {
+      grid-template-columns: 1.25fr 1fr;
+    }
+  }
+</style>

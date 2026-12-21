@@ -7,12 +7,16 @@
 import { Image, getImage } from 'astro:assets';
 import Icon from '../Icon.astro';
 import { findImage, getSlot, slotState } from '../../lib/case-media';
-import type { CaseId } from '../../content/case-studies';
+import type { CaseId, MediaSlot } from '../../content/case-studies';
 import { getContent, type Locale } from '../../i18n';
 
 interface Props {
-  caseId: CaseId;
-  slot: string;
+  /** A case-study slot… */
+  caseId?: CaseId;
+  slot?: string;
+  /** …or a standalone image with its own text (e.g. the n8n workflow). */
+  media?: MediaSlot;
+  text?: { label: string; alt: string; caption?: string };
   locale: Locale;
   /** `sizes` attribute: how wide the image is shown. */
   sizes?: string;
@@ -21,20 +25,22 @@ interface Props {
   /** Override the frame (e.g. no device chrome in small thumbnails). */
   frame?: 'auto' | 'none';
 }
-const { caseId, slot: key, locale, sizes = '(min-width: 1100px) 640px, 92vw', caption = true, class: cls, frame = 'auto' } = Astro.props;
-const slot = getSlot(caseId, key);
+const { caseId, slot: key, media, text, locale, sizes = '(min-width: 1100px) 640px, 92vw', caption = true, class: cls, frame = 'auto' } = Astro.props;
+const slot = media ?? (caseId && key ? getSlot(caseId, key) : undefined);
 const state = slotState(slot);
 const { caseStudies } = getContent(locale);
-const t = caseStudies.items[caseId].media[key];
+const t = text ?? (caseId && key ? caseStudies.items[caseId].media[key] : undefined);
 const u = caseStudies.ui;
 const img = slot ? findImage(slot.file) : undefined;
 const device = frame === 'none' ? undefined : slot?.device;
 const full = img ? await getImage({ src: img, width: Math.min(img.width, 2200), format: 'webp' }) : undefined;
 const widths = img ? [...[400, 640, 960, 1280, 1600].filter((w) => w < img.width), Math.min(img.width, 1920)] : [];
+/** Tall images (video stills) are kept to a sensible width instead of filling the column. */
+const tall = Boolean(img && img.height > img.width && !device && frame !== 'none');
 const cropStyle = slot?.crop ? `aspect-ratio:${slot.ratio};object-fit:cover;` : '';
 ---
 {state !== 'hidden' && slot && t && (
-  <figure class:list={['cimg', device && `cimg--${device}`, cls]} data-slot={slot.file}>
+  <figure class:list={['cimg', device && `cimg--${device}`, { 'cimg--tall': tall }, cls]} data-slot={slot.file}>
     {device === 'browser' && <span class="cimg__bar" aria-hidden="true"><i></i><i></i><i></i></span>}
     {img ? (
       <button
@@ -149,6 +155,12 @@ const cropStyle = slot?.crop ? `aspect-ratio:${slot.ratio};object-fit:cover;` : 
   .cimg__zoom:focus-visible .cimg__enlarge {
     opacity: 1;
     transform: none;
+  }
+
+  .cimg--tall {
+    width: 100%;
+    max-width: 400px;
+    margin-inline: auto;
   }
 
   /* Browser chrome */

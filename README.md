@@ -28,7 +28,8 @@ npm run logo      # regenerates logo sizes, favicons and og-image from src/asset
 | Response-time promise (optional) | `site.contact.responseTime` | Empty. Only set a promise you can keep every time. |
 | Social profiles | `site.social` | Empty, so hidden. |
 | Legal entity details / legal review | `site.legal` | Empty / `reviewed: false`. Privacy and Terms show a "being finalised" note until reviewed. |
-| Case-study images & videos | `src/assets/case-studies/` | **Not supplied yet.** 23 slots are prepared (`npm run media`). Missing images are simply not shown on the live site. Each needs a privacy review (`reviewed: true`) before it is published. |
+| Case-study images & videos | `src/assets/case-studies/` | **4 published** (dashboard, client form, video still, n8n workflow); `real-estate-chatbot` is the main one still needed. Run `npm run media` for the full list. Missing images are simply not shown on the live site. Each needs a privacy review (`reviewed: true`) before it is published. |
+| Company figures | `site.credibility` | `annualTurnover.currency` is empty until confirmed. `companiesWorkedWith` is `null`, so hidden, until the exact number is set. |
 | Analytics | none | Not installed. Update the Privacy Policy first if you add any. |
 
 Public phone number: **+389 70 699 636** (`site.contact.phoneDisplay` / `phoneHref`). It is the only phone number on the site.
@@ -127,6 +128,12 @@ All in `src/config/site.ts`.
 - **`capacity`** — an optional notice; off.
 
 ---
+
+## Real work, track record and "why now"
+
+- **Figures:** `site.credibility` in `src/config/site.ts` (turnover, companies worked with, 60%+, 100%). An empty or `null` figure is hidden. Turnover is CnT AI's own, never profit or clients' revenue.
+- **Copy:** `src/content/en/track-record.ts` and `src/content/mk/track-record.ts`.
+- **Components:** `WorkShowcase` (homepage), `ServiceWork` (service pages; hidden when it has no image), `TrackRecord` (homepage + About), `WhyNow` (homepage).
 
 ## Case studies & testimonials
 

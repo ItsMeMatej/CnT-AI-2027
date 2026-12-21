@@ -97,8 +97,9 @@ const items: Record<CaseId, CaseCopy> = {
           'Employees report whether a task is in progress or completed',
           'Notes and updates are left directly on the task',
           'The owner manages and monitors the team’s workload from one place',
+          'A standard form where call-centre staff record what each client is looking for',
         ],
-        media: ['dashboard', 'employee'],
+        media: ['dashboard', 'intake', 'employee'],
         quote: 'dashboard',
       },
       {
@@ -139,7 +140,12 @@ const items: Record<CaseId, CaseCopy> = {
       dashboard: {
         label: 'Main task-management dashboard',
         alt: 'Screenshot of the custom task-management dashboard CnT AI built for a real estate agency in Skopje',
-        caption: 'The owner’s central dashboard: assign tasks and follow the whole team’s workload.',
+        caption: 'The owner’s central dashboard: assign tasks and follow the whole team’s workload. Name blurred for privacy.',
+      },
+      intake: {
+        label: 'The client form for call-centre staff',
+        alt: 'Screenshot of the client form in the agency’s custom application, with questions about move-in date, rental period and who will live in the property',
+        caption: 'The client form for call-centre staff: move-in date, rental period and who will live there.',
       },
       employee: {
         label: 'An employee’s personal task view',
@@ -216,7 +222,7 @@ const items: Record<CaseId, CaseCopy> = {
       still: {
         label: 'A strong still from one of the AI-produced videos',
         alt: 'Still frame from an AI-produced promotional video made for a car dealership in Skopje',
-        caption: 'A still from one of the AI-produced videos.',
+        caption: 'A still from one of the AI-produced videos. Branding removed for client privacy.',
       },
       frame1: { label: 'Video thumbnail or frame', alt: 'Frame from an AI-produced car dealership video' },
       frame2: { label: 'Video thumbnail or frame', alt: 'Another frame from an AI-produced car dealership video' },

@@ -93,6 +93,9 @@ export interface CaseStudyData {
   permission: boolean;
 }
 
+/** CnT AI's own n8n workflow (workflow automation page + homepage). Text: track-record.ts → workflowShot. */
+export const workflowShot: MediaSlot = { file: 'workflow-n8n', ratio: '18/5', device: 'browser', reviewed: true };
+
 export const caseStudies: CaseStudyData[] = [
   // 1 ── Real estate agency, Skopje — Aleksandar (ANONYMISED)
   {
@@ -113,8 +116,11 @@ export const caseStudies: CaseStudyData[] = [
       attribution: 'Aleksandar (Skopje)',
     },
     media: {
-      dashboard: { file: 'real-estate-dashboard', ratio: '16/10', device: 'browser', reviewed: false },
-      employee: { file: 'real-estate-employee-view', ratio: '16/10', device: 'browser', reviewed: false },
+      // Reviewed 2026-12-22: owner's name blurred in the file.
+      dashboard: { file: 'real-estate-dashboard', ratio: '16/10', device: 'browser', reviewed: true },
+      // Reviewed 2026-12-22: staff name blurred in the file.
+      intake: { file: 'real-estate-client-form', ratio: '16/10', device: 'browser', reviewed: true },
+      employee: { file: 'real-estate-employee-view', ratio: '16/10', device: 'browser', optional: true, reviewed: false },
       chatbot: { file: 'real-estate-chatbot', ratio: '4/5', reviewed: false },
     },
     permission: true,
@@ -134,9 +140,10 @@ export const caseStudies: CaseStudyData[] = [
       attribution: 'Svetlana, Skopje',
     },
     media: {
-      still: { file: 'car-dealership-ai-video', ratio: '16/9', crop: true, reviewed: false },
-      frame1: { file: 'car-dealership-frame-1', ratio: '4/5', crop: true, reviewed: false },
-      frame2: { file: 'car-dealership-frame-2', ratio: '4/5', crop: true, reviewed: false },
+      // Reviewed 2026-12-22: building sign cropped out, shirt logo removed in the file.
+      still: { file: 'car-dealership-ai-video', ratio: '3/4', reviewed: true },
+      frame1: { file: 'car-dealership-frame-1', ratio: '4/5', crop: true, optional: true, reviewed: false },
+      frame2: { file: 'car-dealership-frame-2', ratio: '4/5', crop: true, optional: true, reviewed: false },
       frame3: { file: 'car-dealership-frame-3', ratio: '4/5', crop: true, optional: true, reviewed: false },
     },
     videos: [

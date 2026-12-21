@@ -1,0 +1,139 @@
+---
+/**
+ * Company track record: client improvement figures first, company facts small below.
+ * All figures come from site.credibility; an empty/null figure is simply not shown.
+ */
+import { getContent, type Locale } from '../i18n';
+import { site } from '../config/site';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const { trackRecord } = getContent(locale);
+const t = trackRecord.credibility;
+const c = site.credibility;
+const results = [
+  { value: c.reviewClientsDoubled, ...t.doubled },
+  { value: c.clientsImproved, ...t.improved },
+].filter((r) => r.value);
+const facts = [
+  { value: c.companiesWorkedWith ? String(c.companiesWorkedWith) : '', label: t.companies },
+  { value: c.annualTurnover.value && `${c.annualTurnover.value}${c.annualTurnover.currency ? ` ${c.annualTurnover.currency}` : ''}`, label: t.turnover },
+].filter((f) => f.value);
+---
+<section class="section section--tight" id="track-record" aria-labelledby="track-title">
+  <div class="container tr" data-reveal>
+    <div class="tr__intro">
+      <p class="eyebrow">{t.eyebrow}</p>
+      <h2 class="h2" id="track-title">{t.title}</h2>
+      <p class="tr__lead">{t.text}</p>
+      {facts.length > 0 && (
+        <dl class="tr__facts">
+          {facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl>
+      )}
+    </div>
+    <div>
+      <ul role="list" class="tr__results">
+        {results.map((r) => (
+          <li>
+            <strong class="tr__value">{r.value}</strong>
+            <div>
+              <p class="tr__label">{r.label}</p>
+              <p class="tr__explain">{r.explain}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p class="tr__note">{t.note}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tr {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .tr .eyebrow {
+    margin-bottom: 1.1rem;
+  }
+  .tr__lead {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 1.08rem;
+  }
+  .tr__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.5rem;
+    margin: 1.75rem 0 0;
+  }
+  .tr__facts div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .tr__facts dt {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .tr__facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+  }
+  .tr__results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tr__results li {
+    display: grid;
+    gap: 0.5rem 2rem;
+    padding: 1.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .tr__value {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(3rem, 5.5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    background: var(--grad-text-light);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding: 0 0.06em 0.06em 0;
+    justify-self: start;
+  }
+  .tr__label {
+    font-weight: 700;
+    font-size: 1.1rem;
+    line-height: 1.4;
+  }
+  .tr__explain {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+  .tr__note {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+  @media (min-width: 560px) {
+    .tr__results li {
+      grid-template-columns: 11rem 1fr;
+      align-items: center;
+    }
+  }
+  @media (min-width: 1000px) {
+    .tr {
+      grid-template-columns: 0.85fr 1.15fr;
+      align-items: center;
+    }
+  }
+</style>

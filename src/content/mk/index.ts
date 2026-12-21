@@ -9,6 +9,7 @@ import pages from './pages';
 import legal from './legal';
 import visuals from './visuals';
 import { caseStudies } from './case-studies';
+import { trackRecord } from './track-record';
 
-const mk: Content = { ui, home, services, useCases, faq, pages, legal, visuals, caseStudies };
+const mk: Content = { ui, home, services, useCases, faq, pages, legal, visuals, caseStudies, trackRecord };
 export default mk;

@@ -120,6 +120,22 @@ export const site = {
     nextAvailability: '',
   },
 
+  /**
+   * COMPANY TRACK RECORD — figures supplied by CnT AI (homepage + About page).
+   * Wording lives in src/content/<lang>/track-record.ts. An empty or null figure is hidden.
+   */
+  credibility: {
+    /** CnT AI's own turnover for last year. NOT profit, NOT clients' revenue.
+     *  Add the currency (e.g. '€' or 'MKD') once confirmed; it is shown after the figure. */
+    annualTurnover: { value: '500K+', currency: '' },
+    /** How many companies CnT AI has worked with. Hidden until the exact number is set. */
+    companiesWorkedWith: null as number | null,
+    /** Share of review-automation clients who doubled their five-star Google reviews. */
+    reviewClientsDoubled: '60%+',
+    /** Share of clients who saw an improvement in the area worked on (not a revenue claim). */
+    clientsImproved: '100%',
+  },
+
   /** Legal pages. Fill these in from your registration documents; empty fields are omitted. */
   legal: {
     legalEntityName: '',

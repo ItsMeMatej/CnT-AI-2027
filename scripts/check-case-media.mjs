@@ -8,7 +8,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { caseStudies } from '../src/content/case-studies.ts';
+import { caseStudies, workflowShot } from '../src/content/case-studies.ts';
 
 const root = process.cwd();
 const imgDir = join(root, 'src', 'assets', 'case-studies');
@@ -20,7 +20,7 @@ let published = 0;
 let review = 0;
 let missing = 0;
 const lines = [];
-for (const cs of caseStudies) {
+for (const cs of [...caseStudies, { slug: 'workflow automation (n8n)', media: { workflowShot } }]) {
   lines.push(`\n  ${cs.slug}${cs.anonymized ? '  (anonymised — check for names, logos, domains)' : ''}`);
   for (const [key, slot] of Object.entries(cs.media)) {
     const file = findImg(slot.file);
